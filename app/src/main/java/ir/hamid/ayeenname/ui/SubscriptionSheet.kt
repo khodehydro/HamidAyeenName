@@ -20,10 +20,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -143,22 +140,35 @@ internal fun SubscriptionSheetContent(
             color = colors.onSurfaceVariant,
         )
 
-        Button(
-            onClick = {
-                if (plan == DrivingPlan.Free) onContinueFree()
-                else showPaymentNotice = true
-            },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-            shape = RoundedCornerShape(17.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = colors.primary),
+        val onPrimaryAction = {
+            if (plan == DrivingPlan.Free) onContinueFree()
+            else showPaymentNotice = true
+        }
+        Box(
+            Modifier.fillMaxWidth().height(58.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF0877E5), Color(0xFF344BCB), Color(0xFF6245B8))))
+                .clickable(onClick = onPrimaryAction, role = Role.Button),
+            contentAlignment = Alignment.Center,
         ) {
-            Text(
-                when (plan) {
-                    DrivingPlan.Free -> "ادامه با نسخه رایگان"
-                    else -> "خرید ${plan.title} · ${plan.price}"
-                },
-                fontWeight = FontWeight.Bold,
-            )
+            FloatingIconSky(Modifier.fillMaxSize(), opacity = 1.2f)
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    when (plan) {
+                        DrivingPlan.Free -> "ادامه با نسخه رایگان"
+                        else -> "خرید ${plan.title} · ${plan.price}"
+                    },
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                )
+                if (plan != DrivingPlan.Free) {
+                    AppIcon(UiIcons.CrownFilled, null, Modifier.padding(start = 8.dp).size(18.dp), tint = Color.White)
+                }
+            }
         }
         if (plan != DrivingPlan.Free) {
             Text(
