@@ -200,7 +200,7 @@ internal fun TrafficSignsPage(
                         category = category,
                         selected = pagerState.currentPage == index,
                         locked = category.savedOnly && !hasProPlus,
-                        modifier = Modifier.widthIn(min = 68.dp),
+                        modifier = Modifier.widthIn(min = 76.dp),
                         onClick = {
                             if (category.savedOnly && !hasProPlus) onOpenSubscription()
                             else if (pagerState.currentPage != index) scope.launch { pagerState.animateScrollToPage(index) }
@@ -360,24 +360,24 @@ private fun SignCategoryChip(
         label = "sign-category-ink",
     )
     Box(
-        modifier.height(34.dp).clip(shape).background(container)
+        modifier.height(44.dp).clip(shape).background(container)
             .border(1.dp, if (selected) category.tint else colors.outlineVariant, shape)
             .selectable(selected = selected, onClick = onClick, role = Role.Tab)
             .semantics { contentDescription = if (locked) "${category.title}، فقط برای پرو پلاس" else category.title },
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            Modifier.padding(horizontal = 2.dp),
+            Modifier.padding(horizontal = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            if (locked) AppIcon(UiIcons.CrownFilled, null, Modifier.size(10.dp), tint = if (selected) Color.White else category.tint)
+            if (locked) AppIcon(UiIcons.CrownFilled, null, Modifier.size(12.dp), tint = if (selected) Color.White else category.tint)
             Text(
                 category.chipLabel,
                 color = ink,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                fontSize = 9.sp,
+                fontSize = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
