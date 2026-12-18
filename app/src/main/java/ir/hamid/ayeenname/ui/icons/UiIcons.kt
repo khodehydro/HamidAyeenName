@@ -26,17 +26,22 @@ object UiIcons {
     val StarFilled = R.drawable.uicon_star_filled
     val Crown = R.drawable.uicon_crown
     val CrownFilled = R.drawable.uicon_crown_filled
+    val SparklesFilled = R.drawable.uicon_sparkles_filled
+    val PlanetFilled = R.drawable.uicon_planet_filled
+    val MusicNoteFilled = R.drawable.uicon_music_note_filled
+    val HeartFilled = R.drawable.uicon_heart_filled
+    val DarkFilled = R.drawable.uicon_dark_filled
     val Check = R.drawable.uicon_check
     val CheckFilled = R.drawable.uicon_check_filled
     val Cross = R.drawable.uicon_cross
     val ChevronForward = R.drawable.uicon_chevron_forward
     val Back = R.drawable.uicon_back
     val Dark = R.drawable.uicon_dark
-    val DarkFilled = R.drawable.uicon_dark_filled
     val Light = R.drawable.uicon_light
     val LightFilled = R.drawable.uicon_light_filled
     val Flag = R.drawable.uicon_flag
     val Chalkboard = R.drawable.uicon_chalkboard
+    val ChalkboardFilled = R.drawable.uicon_chalkboard_filled
 }
 
 @Composable

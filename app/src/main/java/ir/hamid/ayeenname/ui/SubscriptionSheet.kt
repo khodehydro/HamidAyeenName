@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -63,24 +64,40 @@ internal fun SubscriptionSheetContent(
     val plans = DrivingPlan.entries
 
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-            .padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 26.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(0.dp),
     ) {
-        BoxHandle()
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(colors.primaryContainer).padding(15.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Box(
+            Modifier.fillMaxWidth().height(138.dp)
+                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF0877E5), Color(0xFF344BCB), Color(0xFF6245B8)))),
         ) {
-            AppIcon(UiIcons.CrownFilled, null, Modifier.size(25.dp), tint = colors.primary)
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("انتخاب اشتراک", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("طرح متناسب با مسیر یادگیری‌ات را انتخاب کن.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            FloatingIconSky(Modifier.matchParentSize(), opacity = .9f)
+            Column(
+                Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 11.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                BoxHandle(Color.White)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.size(44.dp).clip(RoundedCornerShape(15.dp)).background(Color.White.copy(alpha = .16f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        AppIcon(UiIcons.CrownFilled, null, Modifier.size(24.dp), tint = Color.White)
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("انتخاب اشتراک", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text("طرح مناسب مسیر آمادگی‌ات را پیدا کن", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .82f))
+                    }
+                }
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Column(
+            Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             plans.forEach { option ->
                 PlanChoiceRow(
                     plan = option,
@@ -150,6 +167,7 @@ internal fun SubscriptionSheetContent(
                 style = MaterialTheme.typography.bodySmall,
             )
         }
+        }
     }
 
     if (showPaymentNotice) {
@@ -168,14 +186,14 @@ internal fun SubscriptionSheetContent(
 }
 
 @Composable
-private fun BoxHandle() {
+private fun BoxHandle(tint: Color) {
     androidx.compose.foundation.layout.Box(
         Modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.foundation.layout.Box(
             Modifier.width(38.dp).height(4.dp).clip(CircleShape)
-                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .35f)),
+                .background(tint.copy(alpha = .55f)),
         )
     }
 }

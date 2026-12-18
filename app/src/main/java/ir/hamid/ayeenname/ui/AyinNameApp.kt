@@ -347,21 +347,10 @@ private fun SubscriptionBanner(onClick: () -> Unit) {
     Box(
         Modifier.fillMaxWidth().clip(shape)
             .background(Brush.linearGradient(listOf(Color(0xFF0877E5), Color(0xFF344BCB), Color(0xFF6245B8))))
-            .clickable(onClick = onClick).padding(18.dp),
+            .clickable(onClick = onClick),
     ) {
-        Box(
-            Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 4.dp)
-                .size(116.dp).clip(CircleShape).background(Color.White.copy(alpha = .07f)),
-        )
-        Box(
-            Modifier.align(Alignment.BottomEnd).padding(bottom = 48.dp, end = 70.dp)
-                .size(44.dp).clip(CircleShape).background(Color(0x5538D8C0)),
-        )
-        Box(
-            Modifier.align(Alignment.BottomStart).padding(bottom = 110.dp, start = 55.dp)
-                .size(20.dp).clip(CircleShape).background(Color(0x66FFC56A)),
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        FloatingIconSky(Modifier.matchParentSize(), opacity = .92f)
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                 Box(
                     Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = .16f)),
