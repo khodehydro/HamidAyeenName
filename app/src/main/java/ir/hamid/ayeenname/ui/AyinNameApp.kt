@@ -340,7 +340,7 @@ private fun SubscriptionBanner(onClick: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("مشاهده و انتخاب اشتراک", Modifier.weight(1f), color = BrandBlue, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                AppIcon(UiIcons.ChevronForward, null, Modifier.size(18.dp).graphicsLayer { scaleX = -1f }, tint = BrandBlue)
+                AppIcon(UiIcons.ChevronForward, null, Modifier.size(18.dp), tint = BrandBlue)
             }
         }
     }
@@ -381,7 +381,7 @@ private fun HeroCard(onClick: () -> Unit) {
                 Text("آماده‌ای برای آزمون؟", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Text("یک آزمون کوتاه را شروع کن", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            AppIcon(UiIcons.ChevronForward, null, Modifier.size(18.dp).graphicsLayer { scaleX = -1f }, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            AppIcon(UiIcons.ChevronForward, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -426,7 +426,7 @@ private fun SectionHeading(title: String, action: String, onClick: () -> Unit) {
         Text(title, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 17.sp)
         Text(action, modifier = Modifier.clickable(onClick = onClick).padding(4.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
         AppIcon(UiIcons.ChevronForward, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(17.dp).graphicsLayer { scaleX = -1f })
+            modifier = Modifier.size(17.dp))
     }
 }
 
@@ -478,7 +478,7 @@ private fun LessonRow(second: Boolean = false, onClick: () -> Unit) {
                 Text(if (second) "۸ دقیقه · درس کوتاه" else "۱۲ دقیقه · درس کوتاه", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             AppIcon(UiIcons.ChevronForward, contentDescription = "باز کردن درس", tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(19.dp).graphicsLayer { scaleX = -1f })
+                modifier = Modifier.size(19.dp))
         }
     }
 }
@@ -565,7 +565,7 @@ private fun SettingsPage(
                         Text("پرو و پرو پلاس", fontWeight = FontWeight.Bold)
                         Text("از ۱۲۰٬۰۰۰ تومان · ۱۰ یا ۳۰ روز", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    AppIcon(UiIcons.ChevronForward, null, Modifier.size(19.dp).graphicsLayer { scaleX = -1f }, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    AppIcon(UiIcons.ChevronForward, null, Modifier.size(19.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
