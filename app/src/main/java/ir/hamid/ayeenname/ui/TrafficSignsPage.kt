@@ -1,7 +1,10 @@
 package ir.hamid.ayeenname.ui
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Build
+import android.util.LruCache
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -20,8 +23,11 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.rememberScrollState
@@ -29,7 +35,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -41,6 +46,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -50,10 +56,10 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -64,7 +70,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ir.hamid.ayeenname.ui.icons.AppIcon
 import ir.hamid.ayeenname.ui.icons.UiIcons
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private val trafficSignBitmapCache = object : LruCache<Int, Bitmap>(4 * 1024 * 1024) {
+    override fun sizeOf(key: Int, value: Bitmap): Int = value.byteCount
+}
 
 internal data class TrafficSign(
     val code: String,
@@ -162,7 +174,7 @@ internal fun TrafficSignsPage(
         if (pagerState.currentPage != targetPage) pagerState.scrollToPage(targetPage)
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().navigationBarsPadding()) {
         Column(
             Modifier.fillMaxWidth().background(colors.background)
                 .padding(start = 16.dp, end = 16.dp, top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 6.dp, bottom = 8.dp),
@@ -209,108 +221,116 @@ internal fun TrafficSignsPage(
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.weight(1f),
-            beyondViewportPageCount = 1,
             key = { signCategories[it].title },
             pageSpacing = 10.dp,
         ) { page ->
             val category = signCategories[page]
-            val signs = if (category.savedOnly) {
-                (trafficSigns + legacySavedTrafficSigns)
-                    .filter { it.name in markedSignNames }
-                    .distinctBy { it.name }
-            } else {
-                trafficSigns.filter { category.title == "همه" || it.category == category.title }
-            }
-            Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, bottom = 126.dp),
-            ) {
-                Spacer(Modifier.height(7.dp))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        if (category.savedOnly) "نشان‌شده‌ها" else "فهرست تابلوها",
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    if (category.savedOnly) {
-                        Text(
-                            "PRO+",
-                            Modifier.clip(CircleShape).background(category.tint.copy(alpha = .13f))
-                                .clickable(onClick = onOpenSubscription)
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                            color = category.tint,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Spacer(Modifier.size(7.dp))
-                    }
-                    Box(
-                        Modifier.clip(CircleShape).background(category.tint.copy(alpha = .12f))
-                            .padding(horizontal = 10.dp, vertical = 5.dp),
-                    ) {
-                        Text("${signs.size} مورد", color = category.tint, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                    }
+            val signs = remember(category.title, markedSignNames) {
+                if (category.savedOnly) {
+                    (trafficSigns + legacySavedTrafficSigns)
+                        .filter { it.name in markedSignNames }
+                        .distinctBy { it.name }
+                } else {
+                    trafficSigns.filter { category.title == "همه" || it.category == category.title }
                 }
-                Spacer(Modifier.height(11.dp))
-                if (signs.isEmpty()) {
-                    Card(
-                        Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = colors.surface),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-                    ) {
-                        Column(
-                            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 28.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(9.dp),
-                        ) {
-                            Box(
-                                Modifier.size(52.dp).clip(CircleShape).background(category.tint.copy(alpha = .12f)),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                AppIcon(UiIcons.Bookmark, null, Modifier.size(23.dp), tint = category.tint)
-                            }
+            }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(11.dp),
+            ) {
+                item(key = "sign-list-header") {
+                    Column {
+                        Spacer(Modifier.height(7.dp))
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                if (category.savedOnly) "هنوز تابلویی نشان نشده" else "تصویری در این گروه موجود نیست",
+                                if (category.savedOnly) "نشان‌شده‌ها" else "فهرست تابلوها",
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
-                            Text(
-                                if (category.savedOnly) {
-                                    "برای نگه‌داشتن یک تابلو، نشانک پایین کارت آن را بزن."
-                                } else {
-                                    "تصاویر این گروه هنوز از فهرست استاندارد به مجموعهٔ قابل‌نمایش افزوده نشده‌اند."
-                                },
-                                color = colors.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodySmall,
-                                textAlign = TextAlign.Center,
-                            )
+                            if (category.savedOnly) {
+                                Text(
+                                    "PRO+",
+                                    Modifier.clip(CircleShape).background(category.tint.copy(alpha = .13f))
+                                        .clickable(onClick = onOpenSubscription)
+                                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                                    color = category.tint,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Spacer(Modifier.size(7.dp))
+                            }
+                            Box(
+                                Modifier.clip(CircleShape).background(category.tint.copy(alpha = .12f))
+                                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                            ) {
+                                Text("${signs.size} مورد", color = category.tint, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+                if (signs.isEmpty()) {
+                    item(key = "empty-sign-list") {
+                        Card(
+                            Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(22.dp),
+                            colors = CardDefaults.cardColors(containerColor = colors.surface),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        ) {
+                            Column(
+                                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 28.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(9.dp),
+                            ) {
+                                Box(
+                                    Modifier.size(52.dp).clip(CircleShape).background(category.tint.copy(alpha = .12f)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    AppIcon(UiIcons.Bookmark, null, Modifier.size(23.dp), tint = category.tint)
+                                }
+                                Text(
+                                    if (category.savedOnly) "هنوز تابلویی نشان نشده" else "تصویری در این گروه موجود نیست",
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Text(
+                                    if (category.savedOnly) {
+                                        "برای نگه‌داشتن یک تابلو، نشانک پایین کارت آن را بزن."
+                                    } else {
+                                        "تصاویر این گروه هنوز از فهرست استاندارد به مجموعهٔ قابل‌نمایش افزوده نشده‌اند."
+                                    },
+                                    color = colors.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
                         }
                     }
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                        signs.chunked(2).forEach { pair ->
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(11.dp),
-                                verticalAlignment = Alignment.Top,
-                            ) {
-                                pair.forEach { sign ->
-                                    SignGridCard(
-                                        sign = sign,
-                                        displayMode = displayMode,
-                                        categoryTint = signCategories.firstOrNull { it.title == sign.category }?.tint ?: colors.primary,
-                                        isMarked = sign.name in markedSignNames,
-                                        bookmarkLocked = !hasProPlus,
-                                        modifier = Modifier.weight(1f),
-                                        onAudioClick = onOpenSubscription,
-                                        onBookmarkClick = {
-                                            if (hasProPlus) toggleMark(sign.name) else onOpenSubscription()
-                                        },
-                                    )
-                                }
-                                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    items(
+                        items = signs.chunked(2),
+                        key = { row -> row.first().code },
+                        contentType = { "traffic-sign-row" },
+                    ) { pair ->
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(11.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            pair.forEach { sign ->
+                                SignGridCard(
+                                    sign = sign,
+                                    displayMode = displayMode,
+                                    categoryTint = signCategories.firstOrNull { it.title == sign.category }?.tint ?: colors.primary,
+                                    isMarked = sign.name in markedSignNames,
+                                    bookmarkLocked = !hasProPlus,
+                                    modifier = Modifier.weight(1f),
+                                    onAudioClick = onOpenSubscription,
+                                    onBookmarkClick = {
+                                        if (hasProPlus) toggleMark(sign.name) else onOpenSubscription()
+                                    },
+                                )
                             }
+                            if (pair.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
                 }
@@ -591,6 +611,23 @@ private fun BlurReveal(
 
 @Composable
 private fun SignImageSlot(imageRes: Int?, tint: Color) {
+    val context = LocalContext.current
+    val bitmap by produceState(
+        initialValue = imageRes?.let(trafficSignBitmapCache::get),
+        key1 = imageRes,
+    ) {
+        val resourceId = imageRes ?: return@produceState
+        if (value == null) {
+            value = withContext(Dispatchers.IO) {
+                trafficSignBitmapCache.get(resourceId) ?: runCatching {
+                    context.resources.openRawResource(resourceId).use { input -> BitmapFactory.decodeStream(input) }
+                }.getOrNull()?.also { decoded ->
+                    decoded.prepareToDraw()
+                    trafficSignBitmapCache.put(resourceId, decoded)
+                }
+            }
+        }
+    }
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(13.dp)
     Box(
@@ -599,9 +636,10 @@ private fun SignImageSlot(imageRes: Int?, tint: Color) {
             .border(1.dp, tint.copy(alpha = .20f), shape),
         contentAlignment = Alignment.Center,
     ) {
-        if (imageRes != null) {
+        val loadedBitmap = bitmap
+        if (loadedBitmap != null) {
             Image(
-                painter = painterResource(imageRes),
+                bitmap = loadedBitmap.asImageBitmap(),
                 contentDescription = "تصویر تابلو",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize().padding(8.dp),

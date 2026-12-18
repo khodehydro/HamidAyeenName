@@ -176,13 +176,15 @@ fun AyinNameApp(
                             }
                         }
                     }
-                    FloatingTabBar(
-                        selectedTab = if (showSettings) -1 else tabPagerState.targetPage,
-                        activePosition = if (showSettings) selectedTab.toFloat() else tabPosition,
-                        onSelect = { selectedTab = it; currentSection = null; showSettings = false },
-                        modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
-                            .padding(start = 34.dp, end = 34.dp, bottom = 10.dp),
-                    )
+                    if (currentSection == null && !showSettings) {
+                        FloatingTabBar(
+                            selectedTab = tabPagerState.targetPage,
+                            activePosition = tabPosition,
+                            onSelect = { selectedTab = it; currentSection = null; showSettings = false },
+                            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+                                .padding(start = 34.dp, end = 34.dp, bottom = 10.dp),
+                        )
+                    }
                 }
             }
 
@@ -535,7 +537,7 @@ private fun SettingsPage(
             start = 20.dp,
             end = 20.dp,
             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 18.dp,
-            bottom = 132.dp,
+            bottom = 28.dp,
         ),
         verticalArrangement = Arrangement.spacedBy(23.dp),
     ) {
