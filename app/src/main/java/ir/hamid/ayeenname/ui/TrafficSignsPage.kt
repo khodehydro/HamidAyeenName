@@ -119,10 +119,14 @@ internal fun TrafficSignsPage(
     title: String,
     onBack: () -> Unit,
     onOpenSubscription: () -> Unit,
+    hasProPlus: Boolean = false, // Wire to the verified subscription entitlement when billing is connected.
 ) {
     val initialPage = signCategories.indexOfFirst { it.title == if (title.contains("اخطاری")) "اخطاری" else "همه" }
         .coerceAtLeast(0)
-    val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { signCategories.size })
+    val pagerState = rememberPagerState(
+        initialPage = initialPage,
+        pageCount = { if (hasProPlus) signCategories.size else signCategories.lastIndex },
+    )
     val scope = rememberCoroutineScope()
     val appContext = LocalContext.current.applicationContext
     val preferences = remember(appContext) {
@@ -170,9 +174,11 @@ internal fun TrafficSignsPage(
                     SignCategoryChip(
                         category = category,
                         selected = pagerState.currentPage == index,
+                        locked = category.savedOnly && !hasProPlus,
                         modifier = Modifier.weight(1f),
                         onClick = {
-                            if (pagerState.currentPage != index) scope.launch { pagerState.animateScrollToPage(index) }
+                            if (category.savedOnly && !hasProPlus) onOpenSubscription()
+                            else if (pagerState.currentPage != index) scope.launch { pagerState.animateScrollToPage(index) }
                         },
                     )
                 }
@@ -267,9 +273,12 @@ internal fun TrafficSignsPage(
                                         displayMode = displayMode,
                                         categoryTint = signCategories.firstOrNull { it.title == sign.category }?.tint ?: colors.primary,
                                         isMarked = sign.name in markedSignNames,
+                                        bookmarkLocked = !hasProPlus,
                                         modifier = Modifier.weight(1f),
                                         onAudioClick = onOpenSubscription,
-                                        onBookmarkClick = { toggleMark(sign.name) },
+                                        onBookmarkClick = {
+                                            if (hasProPlus) toggleMark(sign.name) else onOpenSubscription()
+                                        },
                                     )
                                 }
                                 if (pair.size == 1) Spacer(Modifier.weight(1f))
@@ -286,6 +295,7 @@ internal fun TrafficSignsPage(
 private fun SignCategoryChip(
     category: SignCategory,
     selected: Boolean,
+    locked: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -305,19 +315,25 @@ private fun SignCategoryChip(
         modifier.height(34.dp).clip(shape).background(container)
             .border(1.dp, if (selected) category.tint else colors.outlineVariant, shape)
             .selectable(selected = selected, onClick = onClick, role = Role.Tab)
-            .semantics { contentDescription = category.title },
+            .semantics { contentDescription = if (locked) "${category.title}، فقط برای پرو پلاس" else category.title },
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            category.chipLabel,
-            modifier = Modifier.padding(horizontal = 2.dp),
-            color = ink,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            fontSize = 9.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(
+            Modifier.padding(horizontal = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            if (locked) AppIcon(UiIcons.CrownFilled, null, Modifier.size(10.dp), tint = if (selected) Color.White else category.tint)
+            Text(
+                category.chipLabel,
+                color = ink,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                fontSize = 9.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -375,6 +391,7 @@ private fun SignGridCard(
     displayMode: SignDisplayMode,
     categoryTint: Color,
     isMarked: Boolean,
+    bookmarkLocked: Boolean,
     modifier: Modifier = Modifier,
     onAudioClick: () -> Unit,
     onBookmarkClick: () -> Unit,
@@ -452,21 +469,49 @@ private fun SignGridCard(
                     }
                     Box(
                         Modifier.size(30.dp).clip(CircleShape)
-                            .background(if (isMarked) categoryTint else colors.surfaceVariant)
+                            .background(
+                                when {
+                                    isMarked -> categoryTint
+                                    bookmarkLocked -> colors.tertiaryContainer
+                                    else -> colors.surfaceVariant
+                                },
+                            )
                             .clickable(
-                                onClickLabel = if (isMarked) "حذف از نشان‌شده‌ها" else "افزودن به نشان‌شده‌ها · پرو پلاس",
+                                onClickLabel = when {
+                                    isMarked -> "حذف از نشان‌شده‌ها"
+                                    bookmarkLocked -> "نشان‌کردن فقط با پرو پلاس؛ مشاهده اشتراک"
+                                    else -> "افزودن به نشان‌شده‌ها"
+                                },
                                 role = Role.Button,
                                 onClick = onBookmarkClick,
                             )
-                            .semantics { contentDescription = if (isMarked) "حذف از نشان‌شده‌ها" else "نشان‌کردن تابلو؛ پرو پلاس" },
+                            .semantics {
+                                contentDescription = when {
+                                    isMarked -> "حذف از نشان‌شده‌ها"
+                                    bookmarkLocked -> "نشان‌کردن تابلو فقط در پرو پلاس"
+                                    else -> "نشان‌کردن تابلو"
+                                }
+                            },
                         contentAlignment = Alignment.Center,
                     ) {
                         AppIcon(
                             if (isMarked) UiIcons.BookmarkFilled else UiIcons.Bookmark,
                             null,
                             Modifier.size(15.dp),
-                            tint = if (isMarked) Color.White else colors.onSurfaceVariant,
+                            tint = when {
+                                isMarked -> Color.White
+                                bookmarkLocked -> colors.tertiary
+                                else -> colors.onSurfaceVariant
+                            },
                         )
+                        if (bookmarkLocked) {
+                            AppIcon(
+                                UiIcons.CrownFilled,
+                                null,
+                                Modifier.align(Alignment.TopStart).size(9.dp),
+                                tint = colors.tertiary,
+                            )
+                        }
                     }
                 }
             }
