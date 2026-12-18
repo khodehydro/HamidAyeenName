@@ -11,7 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import ir.hamid.ayeenname.R
 
 val BrandBlue = Color(0xFF0066D9)
-val PageBackground = Color(0xFFF5F7FB)
+val PageBackground = Color(0xFFF3F6FD)
 val Ink = Color(0xFF17263C)
 val MutedInk = Color(0xFF7B8798)
 
@@ -23,6 +23,14 @@ private val PersianFont = FontFamily(
 private val LightColors = lightColorScheme(
     primary = BrandBlue,
     onPrimary = Color.White,
+    secondary = Color(0xFF159B86),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFDDF6EF),
+    onSecondaryContainer = Color(0xFF075C4C),
+    tertiary = Color(0xFFED9B46),
+    onTertiary = Color(0xFF35200A),
+    tertiaryContainer = Color(0xFFFFEBCF),
+    onTertiaryContainer = Color(0xFF604016),
     primaryContainer = Color(0xFFEAF3FF),
     onPrimaryContainer = Color(0xFF064B9A),
     background = PageBackground,
@@ -38,6 +46,14 @@ private val LightColors = lightColorScheme(
 private val DarkColors = darkColorScheme(
     primary = Color(0xFF75B1FF),
     onPrimary = Color(0xFF002F67),
+    secondary = Color(0xFF55D5B2),
+    onSecondary = Color(0xFF00392C),
+    secondaryContainer = Color(0xFF17473A),
+    onSecondaryContainer = Color(0xFFBDF5E3),
+    tertiary = Color(0xFFFFBF75),
+    onTertiary = Color(0xFF482900),
+    tertiaryContainer = Color(0xFF604019),
+    onTertiaryContainer = Color(0xFFFFE1B9),
     primaryContainer = Color(0xFF173A60),
     onPrimaryContainer = Color(0xFFD6E7FF),
     background = Color(0xFF202124),

@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -115,71 +116,35 @@ fun AyinNameApp(
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.background,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
-                bottomBar = {
-                    val icons = listOf(
-                        UiIcons.Home to UiIcons.HomeFilled,
-                        UiIcons.Book to UiIcons.BookFilled,
-                        UiIcons.Quiz to UiIcons.QuizFilled,
-                        UiIcons.Gear to UiIcons.Settings,
-                    )
-                    Row(
-                        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
-                            .navigationBarsPadding().padding(start = 14.dp, end = 14.dp, top = 7.dp, bottom = 7.dp)
-                            .shadow(9.dp, RoundedCornerShape(25.dp))
-                            .clip(RoundedCornerShape(25.dp))
-                            .background(MaterialTheme.colorScheme.surface)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f), RoundedCornerShape(25.dp))
-                            .padding(5.dp),
-                        horizontalArrangement = Arrangement.spacedBy(3.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Tab.entries.forEachIndexed { index, tab ->
-                            val selected = selectedTab == index
-                            Column(
-                                Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(19.dp))
-                                    .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                                    .clickable { selectedTab = index; currentSection = null }
-                                    .padding(vertical = 5.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                AppIcon(
-                                    if (selected) icons[index].second else icons[index].first,
-                                    contentDescription = tab.title,
-                                    modifier = Modifier.size(21.dp),
-                                    tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                Text(
-                                    tab.title,
-                                    fontSize = 10.sp,
-                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
+            ) { innerPadding ->
+                Box(Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().padding(innerPadding)) {
+                        if (currentSection != null) {
+                            SectionPage(title = currentSection!!, onBack = { currentSection = null })
+                        } else if (selectedTab == 0) {
+                            HomePage(
+                                onOpenSection = { currentSection = it },
+                                onOpenSettings = { selectedTab = 3 },
+                                onOpenSubscription = { showSubscription = true },
+                            )
+                        } else if (selectedTab == 3) {
+                            SettingsPage(
+                                darkTheme = darkTheme,
+                                onDarkThemeChange = onDarkThemeChange,
+                                textSize = textSize,
+                                onTextSizeChange = onTextSizeChange,
+                                onOpenSubscription = { showSubscription = true },
+                            )
+                        } else {
+                            SectionPage(title = Tab.entries[selectedTab].title, onBack = null)
                         }
                     }
-                },
-            ) { innerPadding ->
-                Box(Modifier.fillMaxSize().padding(innerPadding)) {
-                    if (currentSection != null) {
-                        SectionPage(title = currentSection!!, onBack = { currentSection = null })
-                    } else if (selectedTab == 0) {
-                        HomePage(
-                            onOpenSection = { currentSection = it },
-                            onOpenSettings = { selectedTab = 3 },
-                            onOpenSubscription = { showSubscription = true },
-                        )
-                    } else if (selectedTab == 3) {
-                        SettingsPage(
-                            darkTheme = darkTheme,
-                            onDarkThemeChange = onDarkThemeChange,
-                            textSize = textSize,
-                            onTextSizeChange = onTextSizeChange,
-                            onOpenSubscription = { showSubscription = true },
-                        )
-                    } else {
-                        SectionPage(title = Tab.entries[selectedTab].title, onBack = null)
-                    }
+                    FloatingTabBar(
+                        selectedTab = selectedTab,
+                        onSelect = { selectedTab = it; currentSection = null },
+                        modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+                            .padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
+                    )
                 }
             }
 
@@ -198,6 +163,52 @@ fun AyinNameApp(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FloatingTabBar(selectedTab: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val icons = listOf(
+        UiIcons.Home to UiIcons.HomeFilled,
+        UiIcons.Book to UiIcons.BookFilled,
+        UiIcons.Quiz to UiIcons.QuizFilled,
+        UiIcons.Gear to UiIcons.Settings,
+    )
+    val shape = RoundedCornerShape(27.dp)
+    Row(
+        modifier.fillMaxWidth()
+            .shadow(18.dp, shape, ambientColor = Color(0x660066D9), spotColor = Color(0x660066D9))
+            .clip(shape)
+            .background(BrandBlue)
+            .border(1.dp, Color.White.copy(alpha = .18f), shape)
+            .padding(horizontal = 6.dp, vertical = 7.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Tab.entries.forEachIndexed { index, tab ->
+            val selected = selectedTab == index
+            Column(
+                Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(20.dp))
+                    .background(if (selected) Color.White.copy(alpha = .17f) else Color.Transparent)
+                    .clickable { onSelect(index) }
+                    .padding(vertical = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                AppIcon(
+                    if (selected) icons[index].second else icons[index].first,
+                    contentDescription = tab.title,
+                    modifier = Modifier.size(21.dp),
+                    tint = Color.White,
+                )
+                Text(
+                    tab.title,
+                    fontSize = 10.sp,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    color = Color.White,
+                )
             }
         }
     }
@@ -236,7 +247,7 @@ private fun HomePage(
             start = 20.dp,
             end = 20.dp,
             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 18.dp,
-            bottom = 24.dp,
+            bottom = 126.dp,
         ),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
@@ -291,12 +302,20 @@ private fun SubscriptionBanner(onClick: () -> Unit) {
     val shape = RoundedCornerShape(27.dp)
     Box(
         Modifier.fillMaxWidth().clip(shape)
-            .background(Brush.linearGradient(listOf(Color(0xFF0874E8), Color(0xFF004DB7))))
+            .background(Brush.linearGradient(listOf(Color(0xFF0877E5), Color(0xFF344BCB), Color(0xFF6245B8))))
             .clickable(onClick = onClick).padding(18.dp),
     ) {
         Box(
             Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 4.dp)
                 .size(116.dp).clip(CircleShape).background(Color.White.copy(alpha = .07f)),
+        )
+        Box(
+            Modifier.align(Alignment.BottomEnd).padding(bottom = 48.dp, end = 70.dp)
+                .size(44.dp).clip(CircleShape).background(Color(0x5538D8C0)),
+        )
+        Box(
+            Modifier.align(Alignment.BottomStart).padding(bottom = 110.dp, start = 55.dp)
+                .size(20.dp).clip(CircleShape).background(Color(0x66FFC56A)),
         )
         Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
@@ -312,8 +331,8 @@ private fun SubscriptionBanner(onClick: () -> Unit) {
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PlanBadge(Modifier.weight(1f), "پرو", "۱۰ روز", "۱۲۰٬۰۰۰ تومان")
-                PlanBadge(Modifier.weight(1f), "پرو پلاس", "۳۰ روز", "۲۸۰٬۰۰۰ تومان")
+                PlanBadge(Modifier.weight(1f), "پرو", "۱۰ روز", "۱۲۰٬۰۰۰ تومان", Color(0xFF27C6A5))
+                PlanBadge(Modifier.weight(1f), "پرو پلاس", "۳۰ روز", "۲۸۰٬۰۰۰ تومان", Color(0xFFFFB454))
             }
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Color.White)
@@ -328,9 +347,9 @@ private fun SubscriptionBanner(onClick: () -> Unit) {
 }
 
 @Composable
-private fun PlanBadge(modifier: Modifier, title: String, duration: String, price: String) {
+private fun PlanBadge(modifier: Modifier, title: String, duration: String, price: String, accent: Color) {
     Column(
-        modifier.clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = .13f))
+        modifier.clip(RoundedCornerShape(14.dp)).background(accent.copy(alpha = .22f))
             .padding(horizontal = 10.dp, vertical = 9.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -369,6 +388,7 @@ private fun HeroCard(onClick: () -> Unit) {
 
 @Composable
 private fun ProgressCard() {
+    val mint = if (MaterialTheme.colorScheme.background.luminance() > .5f) Color(0xFF159B72) else Color(0xFF5DD9AE)
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
@@ -376,14 +396,21 @@ private fun ProgressCard() {
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(15.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-                AppIcon(UiIcons.Review, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(15.dp)).background(Color(0xFF20B887).copy(alpha = .14f)), contentAlignment = Alignment.Center) {
+                AppIcon(UiIcons.Review, contentDescription = null, tint = mint, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text("پیشرفت یادگیری", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Spacer(Modifier.height(3.dp))
                 Text("قدم‌به‌قدم تا روز آزمون", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(7.dp))
+                Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
+                    Box(
+                        Modifier.align(Alignment.CenterStart).fillMaxWidth(.12f).height(5.dp)
+                            .clip(CircleShape).background(Brush.horizontalGradient(listOf(BrandBlue, Color(0xFF22C9A5)))),
+                    )
+                }
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text("۱۲٪", fontSize = 18.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
@@ -419,7 +446,7 @@ private fun QuickAction(
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(Modifier.fillMaxWidth().padding(15.dp)) {
-            Box(Modifier.size(41.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(41.dp).clip(RoundedCornerShape(14.dp)).background(iconTint.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
                 AppIcon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.height(13.dp))
@@ -439,9 +466,10 @@ private fun LessonRow(second: Boolean = false, onClick: () -> Unit) {
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(48.dp).clip(RoundedCornerShape(15.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+            val accent = if (second) Color(0xFFFA8A34) else BrandBlue
+            Box(Modifier.size(48.dp).clip(RoundedCornerShape(15.dp)).background(accent.copy(alpha = .13f)), contentAlignment = Alignment.Center) {
                 AppIcon(if (second) UiIcons.Flag else UiIcons.Bookmark, contentDescription = null,
-                    tint = if (second) Color(0xFFFA8A34) else MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
+                    tint = accent, modifier = Modifier.size(23.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -468,7 +496,7 @@ private fun SettingsPage(
             start = 20.dp,
             end = 20.dp,
             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 18.dp,
-            bottom = 30.dp,
+            bottom = 132.dp,
         ),
         verticalArrangement = Arrangement.spacedBy(23.dp),
     ) {
