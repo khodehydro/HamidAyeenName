@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -75,7 +74,7 @@ internal fun SubscriptionSheetContent(
                 .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .background(Brush.linearGradient(listOf(Color(0xFF0877E5), Color(0xFF344BCB), Color(0xFF6245B8)))),
         ) {
-            FloatingIconSky(Modifier.matchParentSize(), opacity = .9f)
+            FloatingIconSky(Modifier.fillMaxSize(), opacity = .9f)
             Column(
                 Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 11.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
