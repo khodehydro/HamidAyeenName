@@ -19,6 +19,7 @@ object UiIcons {
     val Settings = R.drawable.uicon_settings
     val Gear = R.drawable.uicon_gear
     val Review = R.drawable.uicon_review
+    val ReviewFilled = R.drawable.uicon_review_filled
     val Bookmark = R.drawable.uicon_bookmark
     val BookmarkFilled = R.drawable.uicon_bookmark_filled
     val Star = R.drawable.uicon_star

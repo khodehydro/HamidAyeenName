@@ -46,7 +46,7 @@ import ir.hamid.ayeenname.ui.icons.AppIcon
 import ir.hamid.ayeenname.ui.icons.UiIcons
 
 private enum class DrivingPlan(val title: String, val duration: String, val price: String) {
-    Free("رایگان", "بدون محدودیت زمانی", "رایگان"),
+    Free("رایگان", "۱ درس آموزش · ۱ آزمون", "رایگان"),
     Pro("پرو", "۱۰ روز", "۱۲۰٬۰۰۰ تومان"),
     ProPlus("پرو پلاس", "۳۰ روز", "۲۸۰٬۰۰۰ تومان"),
 }
@@ -104,9 +104,13 @@ internal fun SubscriptionSheetContent(
                 header = true,
             )
             ComparisonDivider()
-            ComparisonRow("مدت اشتراک", listOf("آزاد", "۱۰ روز", "۳۰ روز"))
+            ComparisonRow("مدت اشتراک", listOf("بدون محدودیت", "۱۰ روز", "۳۰ روز"))
             ComparisonDivider()
-            ComparisonRow("مطالعه و آزمون پایه", listOf("✓", "✓", "✓"), checks = listOf(true, true, true))
+            ComparisonRow("آموزش آیین‌نامه", listOf("۱ درس", "کامل", "کامل"))
+            ComparisonDivider()
+            ComparisonRow("آزمون‌های آزمایشی", listOf("۱ آزمون", "کامل", "کامل"))
+            ComparisonDivider()
+            ComparisonRow("بدون تبلیغات", listOf("✓", "✓", "✓"), checks = listOf(true, true, true))
             ComparisonDivider()
             ComparisonRow("صوت آموزشی", listOf("—", "—", "✓"), checks = listOf(false, false, true))
             ComparisonDivider()
@@ -115,7 +119,7 @@ internal fun SubscriptionSheetContent(
             ComparisonRow("نشان‌کردن سؤال‌ها و بخش‌های مهم", listOf("—", "—", "✓"), checks = listOf(false, false, true))
         }
         Text(
-            "امکانات بیشتر اشتراک‌ها در نسخه‌های بعدی تکمیل می‌شود.",
+            "رایگان فقط ۱ درس و ۱ آزمون باز دارد؛ پرو و پرو پلاس دسترسی کامل می‌دهند و هر سه طرح بدون تبلیغات‌اند.",
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
         )

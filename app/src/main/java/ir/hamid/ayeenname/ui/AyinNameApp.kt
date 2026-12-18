@@ -71,7 +71,7 @@ import ir.hamid.ayeenname.ui.theme.BrandBlue
 import kotlinx.coroutines.delay
 
 private enum class Tab(val title: String) {
-    Home("خانه"), Learn("آموزش"), Exam("آزمون"), Settings("تنظیمات")
+    Home("خانه"), Learn("آموزش"), Exam("آزمون"), Record("کارنامه")
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,6 +85,7 @@ fun AyinNameApp(
     var selectedTab by remember { mutableIntStateOf(0) }
     var currentSection by remember { mutableStateOf<String?>(null) }
     var showSubscription by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
     var showSplash by remember { mutableStateOf(true) }
     val context = LocalContext.current
 
@@ -121,18 +122,19 @@ fun AyinNameApp(
                     Box(Modifier.fillMaxSize().padding(innerPadding)) {
                         if (currentSection != null) {
                             SectionPage(title = currentSection!!, onBack = { currentSection = null })
-                        } else if (selectedTab == 0) {
-                            HomePage(
-                                onOpenSection = { currentSection = it },
-                                onOpenSettings = { selectedTab = 3 },
-                                onOpenSubscription = { showSubscription = true },
-                            )
-                        } else if (selectedTab == 3) {
+                        } else if (showSettings) {
                             SettingsPage(
                                 darkTheme = darkTheme,
                                 onDarkThemeChange = onDarkThemeChange,
                                 textSize = textSize,
                                 onTextSizeChange = onTextSizeChange,
+                                onOpenSubscription = { showSubscription = true },
+                                onBack = { showSettings = false },
+                            )
+                        } else if (selectedTab == 0) {
+                            HomePage(
+                                onOpenSection = { currentSection = it },
+                                onOpenSettings = { showSettings = true },
                                 onOpenSubscription = { showSubscription = true },
                             )
                         } else {
@@ -140,10 +142,10 @@ fun AyinNameApp(
                         }
                     }
                     FloatingTabBar(
-                        selectedTab = selectedTab,
-                        onSelect = { selectedTab = it; currentSection = null },
+                        selectedTab = if (showSettings) -1 else selectedTab,
+                        onSelect = { selectedTab = it; currentSection = null; showSettings = false },
                         modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
-                            .padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
+                            .padding(start = 28.dp, end = 28.dp, bottom = 10.dp),
                     )
                 }
             }
@@ -174,7 +176,7 @@ private fun FloatingTabBar(selectedTab: Int, onSelect: (Int) -> Unit, modifier: 
         UiIcons.Home to UiIcons.HomeFilled,
         UiIcons.Book to UiIcons.BookFilled,
         UiIcons.Quiz to UiIcons.QuizFilled,
-        UiIcons.Gear to UiIcons.Settings,
+        UiIcons.Review to UiIcons.ReviewFilled,
     )
     val shape = RoundedCornerShape(27.dp)
     Row(
@@ -254,7 +256,7 @@ private fun HomePage(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("سلام", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text("سلام 👋", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(2.dp))
                     Text("برای قبولی، از همین‌جا شروع کن", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -490,6 +492,7 @@ private fun SettingsPage(
     textSize: Int,
     onTextSizeChange: (Int) -> Unit,
     onOpenSubscription: () -> Unit,
+    onBack: () -> Unit,
 ) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(
@@ -500,6 +503,14 @@ private fun SettingsPage(
         ),
         verticalArrangement = Arrangement.spacedBy(23.dp),
     ) {
+        Row(
+            Modifier.fillMaxWidth().clickable(onClick = onBack),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            AppIcon(UiIcons.Back, "بازگشت", Modifier.size(18.dp).graphicsLayer { scaleX = -1f }, tint = MaterialTheme.colorScheme.primary)
+            Text("بازگشت", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+        }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
             Box(Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
                 AppIcon(UiIcons.Gear, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
