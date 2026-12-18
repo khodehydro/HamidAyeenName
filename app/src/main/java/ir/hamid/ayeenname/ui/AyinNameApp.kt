@@ -144,6 +144,11 @@ fun AyinNameApp(
                 Box(Modifier.fillMaxSize()) {
                     Box(Modifier.fillMaxSize().padding(innerPadding)) {
                         when {
+                            currentSection != null && currentSection!!.contains("تابلو") -> TrafficSignsPage(
+                                title = currentSection!!,
+                                onBack = { currentSection = null },
+                                onOpenSubscription = { showSubscription = true },
+                            )
                             currentSection != null -> SectionPage(title = currentSection!!, onBack = { currentSection = null })
                             showSettings -> SettingsPage(
                                 darkTheme = darkTheme,

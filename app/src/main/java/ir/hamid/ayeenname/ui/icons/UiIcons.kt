@@ -29,6 +29,7 @@ object UiIcons {
     val SparklesFilled = R.drawable.uicon_sparkles_filled
     val PlanetFilled = R.drawable.uicon_planet_filled
     val MusicNoteFilled = R.drawable.uicon_music_note_filled
+    val SpeakerFilled = R.drawable.uicon_speaker_filled
     val HeartFilled = R.drawable.uicon_heart_filled
     val DarkFilled = R.drawable.uicon_dark_filled
     val Check = R.drawable.uicon_check
