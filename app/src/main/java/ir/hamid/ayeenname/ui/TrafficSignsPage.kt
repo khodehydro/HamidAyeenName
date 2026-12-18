@@ -66,7 +66,7 @@ import ir.hamid.ayeenname.ui.icons.AppIcon
 import ir.hamid.ayeenname.ui.icons.UiIcons
 import kotlinx.coroutines.launch
 
-private data class TrafficSign(
+internal data class TrafficSign(
     val code: String,
     val name: String,
     val category: String,
