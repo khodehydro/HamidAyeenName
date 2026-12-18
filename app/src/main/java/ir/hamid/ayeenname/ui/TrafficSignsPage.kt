@@ -1,13 +1,8 @@
 package ir.hamid.ayeenname.ui
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
+import android.os.Build
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -20,32 +15,36 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -61,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ir.hamid.ayeenname.ui.icons.AppIcon
 import ir.hamid.ayeenname.ui.icons.UiIcons
+import kotlinx.coroutines.launch
 
 private data class TrafficSign(
     val name: String,
@@ -112,142 +112,136 @@ internal fun TrafficSignsPage(
     onBack: () -> Unit,
     onOpenSubscription: () -> Unit,
 ) {
-    var selectedCategory by remember(title) {
-        mutableStateOf(if (title.contains("اخطاری")) "اخطاری" else "همه")
-    }
+    val initialPage = signCategories.indexOfFirst { it.title == if (title.contains("اخطاری")) "اخطاری" else "همه" }
+        .coerceAtLeast(0)
+    val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { signCategories.size })
+    val scope = rememberCoroutineScope()
     var displayMode by remember { mutableStateOf(SignDisplayMode.Both) }
-    var showAudioPaywall by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
+    val selectedCategory = signCategories[pagerState.currentPage.coerceIn(signCategories.indices)].title
     val visibleCount = trafficSigns.count { selectedCategory == "همه" || it.category == selectedCategory }
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(
-            start = 20.dp,
-            end = 20.dp,
-            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 12.dp,
-            bottom = 132.dp,
-        ),
-    ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+    LaunchedEffect(title) {
+        val targetPage = signCategories.indexOfFirst { it.title == if (title.contains("اخطاری")) "اخطاری" else "همه" }
+            .coerceAtLeast(0)
+        if (pagerState.currentPage != targetPage) pagerState.scrollToPage(targetPage)
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxWidth().background(colors.background)
+                .padding(start = 20.dp, end = 20.dp, top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 9.dp, bottom = 10.dp),
         ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(
+                    Modifier.clip(CircleShape).background(colors.surface).border(1.dp, colors.outlineVariant, CircleShape)
+                        .clickable(onClick = onBack).padding(start = 12.dp, end = 15.dp, top = 8.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                ) {
+                    AppIcon(UiIcons.Back, "بازگشت", Modifier.size(16.dp).graphicsLayer { scaleX = -1f }, tint = colors.primary)
+                    Text("بازگشت", color = colors.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                }
+                Text("کتابخانهٔ علائم", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            }
+            Spacer(Modifier.height(12.dp))
             Row(
-                Modifier.clip(CircleShape).background(colors.surface).border(1.dp, colors.outlineVariant, CircleShape)
-                    .clickable(onClick = onBack).padding(start = 12.dp, end = 15.dp, top = 9.dp, bottom = 9.dp),
+                Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                AppIcon(UiIcons.Back, "بازگشت", Modifier.size(16.dp).graphicsLayer { scaleX = -1f }, tint = colors.primary)
-                Text("بازگشت", color = colors.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("تابلوهای راهنمایی", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text("مرور تصویری و یادگیری نشانه‌ها", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                }
+                Box(
+                    Modifier.size(48.dp).clip(RoundedCornerShape(17.dp))
+                        .background(Brush.linearGradient(listOf(colors.primary, Color(0xFF4E82E8)))),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AppIcon(UiIcons.Flag, null, Modifier.size(23.dp), tint = Color.White)
+                }
             }
-            Text("کتابخانهٔ علائم", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-        }
-
-        Spacer(Modifier.height(17.dp))
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(13.dp),
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("تابلوهای راهنمایی", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("مرور تصویری و یادگیری نشانه‌ها", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            Spacer(Modifier.height(17.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("دسته‌بندی", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text("$visibleCount تابلو", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             }
-            Box(
-                Modifier.size(56.dp).clip(RoundedCornerShape(19.dp))
-                    .background(Brush.linearGradient(listOf(colors.primary, Color(0xFF4E82E8)))),
-                contentAlignment = Alignment.Center,
+            Spacer(Modifier.height(8.dp))
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                AppIcon(UiIcons.Flag, null, Modifier.size(27.dp), tint = Color.White)
+                signCategories.forEachIndexed { index, category ->
+                    val count = trafficSigns.count { category.title == "همه" || it.category == category.title }
+                    SignCategoryChip(
+                        category = category,
+                        count = count,
+                        selected = pagerState.currentPage == index,
+                        onClick = {
+                            if (pagerState.currentPage != index) scope.launch { pagerState.animateScrollToPage(index) }
+                        },
+                    )
+                }
             }
+            Spacer(Modifier.height(13.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("حالت مرور", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text("بخش تار را لمس کن تا آشکار شود", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                }
+                AppIcon(UiIcons.Eye, null, Modifier.size(17.dp), tint = colors.primary)
+            }
+            Spacer(Modifier.height(7.dp))
+            SignDisplayControl(selected = displayMode, onSelect = { displayMode = it })
         }
 
-        Spacer(Modifier.height(23.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("دسته‌بندی", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            Text("$visibleCount تابلو", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            signCategories.forEach { category ->
-                val count = trafficSigns.count { category.title == "همه" || it.category == category.title }
-                SignCategoryChip(
-                    category = category,
-                    count = count,
-                    selected = selectedCategory == category.title,
-                    onClick = { selectedCategory = category.title },
-                )
-            }
-        }
-
-        Spacer(Modifier.height(22.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("حالت مرور", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Text("تصویر و نام را برای تمرین پنهان کن", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-            }
-            AppIcon(UiIcons.Eye, null, Modifier.size(18.dp), tint = colors.primary)
-        }
-        Spacer(Modifier.height(10.dp))
-        SignDisplayControl(selected = displayMode, onSelect = { displayMode = it })
-
-        Spacer(Modifier.height(23.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("فهرست تابلوها", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Box(
-                Modifier.clip(CircleShape).background(colors.primaryContainer.copy(alpha = .72f))
-                    .padding(horizontal = 10.dp, vertical = 5.dp),
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.weight(1f),
+            beyondViewportPageCount = 1,
+            key = { signCategories[it].title },
+            pageSpacing = 10.dp,
+        ) { page ->
+            val category = signCategories[page]
+            val signs = trafficSigns.filter { category.title == "همه" || it.category == category.title }
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                    .padding(start = 20.dp, end = 20.dp, bottom = 126.dp),
             ) {
-                Text("$visibleCount مورد", color = colors.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-
-        AnimatedContent(targetState = selectedCategory, label = "traffic-sign-category") { category ->
-            val filtered = trafficSigns.filter { category == "همه" || it.category == category }
-            Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                filtered.chunked(2).forEach { pair ->
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(11.dp),
-                        verticalAlignment = Alignment.Top,
+                Spacer(Modifier.height(7.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("فهرست تابلوها", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Box(
+                        Modifier.clip(CircleShape).background(category.tint.copy(alpha = .12f))
+                            .padding(horizontal = 10.dp, vertical = 5.dp),
                     ) {
-                        pair.forEach { sign ->
-                            SignGridCard(
-                                sign = sign,
-                                displayMode = displayMode,
-                                modifier = Modifier.weight(1f),
-                                onAudioClick = { showAudioPaywall = true },
-                            )
+                        Text("${signs.size} مورد", color = category.tint, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Spacer(Modifier.height(11.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    signs.chunked(2).forEach { pair ->
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(11.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            pair.forEach { sign ->
+                                SignGridCard(
+                                    sign = sign,
+                                    displayMode = displayMode,
+                                    categoryTint = signCategories.firstOrNull { it.title == sign.category }?.tint ?: colors.primary,
+                                    modifier = Modifier.weight(1f),
+                                    onAudioClick = onOpenSubscription,
+                                )
+                            }
+                            if (pair.size == 1) Spacer(Modifier.weight(1f))
                         }
-                        if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }
         }
-    }
-
-    if (showAudioPaywall) {
-        AlertDialog(
-            onDismissRequest = { showAudioPaywall = false },
-            icon = { AppIcon(UiIcons.SpeakerFilled, null, Modifier.size(25.dp), tint = colors.primary) },
-            title = { Text("توضیحات صوتی پرو پلاس") },
-            text = { Text("شنیدن توضیحات هر تابلو با اشتراک پرو پلاس فعال می‌شود.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    showAudioPaywall = false
-                    onOpenSubscription()
-                }) { Text("مشاهدهٔ اشتراک‌ها") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showAudioPaywall = false }) { Text("بعداً") }
-            },
-        )
     }
 }
 
@@ -274,18 +268,16 @@ private fun SignCategoryChip(
         Modifier.clip(shape).background(container)
             .border(1.dp, if (selected) category.tint else colors.outlineVariant, shape)
             .selectable(selected = selected, onClick = onClick, role = Role.Tab)
-            .padding(horizontal = 13.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        if (!selected) {
-            Box(Modifier.size(7.dp).clip(CircleShape).background(category.tint))
-        }
+        if (!selected) Box(Modifier.size(6.dp).clip(CircleShape).background(category.tint))
         Text(category.title, color = ink, style = MaterialTheme.typography.labelMedium, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
         Text(
             count.toString(),
             Modifier.clip(CircleShape).background(if (selected) Color.White.copy(alpha = .19f) else colors.surfaceVariant)
-                .padding(horizontal = 6.dp, vertical = 2.dp),
+                .padding(horizontal = 5.dp, vertical = 2.dp),
             color = if (selected) Color.White else colors.onSurfaceVariant,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
@@ -297,10 +289,10 @@ private fun SignCategoryChip(
 private fun SignDisplayControl(selected: SignDisplayMode, onSelect: (SignDisplayMode) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+        Modifier.fillMaxWidth().clip(CircleShape)
             .background(colors.surfaceVariant.copy(alpha = .74f))
-            .border(1.dp, colors.outlineVariant.copy(alpha = .75f), RoundedCornerShape(18.dp))
-            .padding(4.dp).selectableGroup(),
+            .border(1.dp, colors.outlineVariant.copy(alpha = .75f), CircleShape)
+            .padding(3.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         SignDisplayMode.entries.forEach { mode ->
@@ -316,14 +308,14 @@ private fun SignDisplayControl(selected: SignDisplayMode, onSelect: (SignDisplay
                 label = "display-mode-ink",
             )
             Row(
-                Modifier.weight(1f).height(43.dp).clip(RoundedCornerShape(14.dp)).background(tile)
+                Modifier.weight(1f).height(39.dp).clip(CircleShape).background(tile)
                     .selectable(selected = active, onClick = { onSelect(mode) }, role = Role.Tab)
                     .semantics { contentDescription = "نمایش ${mode.label}" }
                     .padding(horizontal = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
             ) {
-                AppIcon(mode.icon, null, Modifier.size(16.dp), tint = ink)
+                AppIcon(mode.icon, null, Modifier.size(15.dp), tint = ink)
                 Text(
                     mode.label,
                     color = ink,
@@ -341,33 +333,37 @@ private fun SignDisplayControl(selected: SignDisplayMode, onSelect: (SignDisplay
 private fun SignGridCard(
     sign: TrafficSign,
     displayMode: SignDisplayMode,
+    categoryTint: Color,
     modifier: Modifier = Modifier,
     onAudioClick: () -> Unit,
 ) {
+    var revealed by remember(sign.name, displayMode) { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
     Card(
-        modifier.fillMaxWidth().animateContentSize(animationSpec = tween(230)),
-        shape = RoundedCornerShape(21.dp),
+        modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = colors.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp),
+            Modifier.fillMaxWidth().padding(9.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            AnimatedVisibility(
-                visible = displayMode != SignDisplayMode.NameOnly,
-                enter = fadeIn(tween(180)) + expandVertically(expandFrom = Alignment.Top),
-                exit = fadeOut(tween(130)) + shrinkVertically(shrinkTowards = Alignment.Top),
+            BlurReveal(
+                hidden = displayMode == SignDisplayMode.NameOnly && !revealed,
+                revealLabel = "نمایش تابلو",
+                onReveal = { revealed = true },
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                SignImageSlot(imageRes = sign.imageRes)
+                SignImageSlot(imageRes = sign.imageRes, tint = categoryTint)
             }
-            AnimatedVisibility(
-                visible = displayMode != SignDisplayMode.SignOnly,
-                enter = fadeIn(tween(180)) + expandVertically(expandFrom = Alignment.Top),
-                exit = fadeOut(tween(130)) + shrinkVertically(shrinkTowards = Alignment.Top),
+            BlurReveal(
+                hidden = displayMode == SignDisplayMode.SignOnly && !revealed,
+                revealLabel = "نمایش نام و توضیحات",
+                onReveal = { revealed = true },
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.fillMaxWidth().padding(vertical = 1.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(
                         sign.name,
                         style = MaterialTheme.typography.labelLarge,
@@ -375,16 +371,16 @@ private fun SignGridCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         minLines = 2,
-                        lineHeight = 19.sp,
+                        lineHeight = 18.sp,
                     )
                     Text(
                         sign.description,
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.onSurfaceVariant,
-                        maxLines = 3,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         minLines = 2,
-                        lineHeight = 16.sp,
+                        lineHeight = 15.sp,
                     )
                 }
             }
@@ -395,21 +391,21 @@ private fun SignGridCard(
             ) {
                 Text(
                     sign.category,
-                    Modifier.clip(CircleShape).background(colors.primaryContainer.copy(alpha = .76f))
+                    Modifier.clip(CircleShape).background(categoryTint.copy(alpha = .12f))
                         .padding(horizontal = 8.dp, vertical = 5.dp),
-                    color = colors.primary,
+                    color = categoryTint,
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
                 )
                 Row(
-                    Modifier.clip(CircleShape).background(colors.surfaceVariant.copy(alpha = .9f))
+                    Modifier.clip(CircleShape).background(categoryTint.copy(alpha = .11f))
                         .clickable(onClick = onAudioClick)
-                        .padding(start = 8.dp, end = 7.dp, top = 6.dp, bottom = 6.dp),
+                        .padding(horizontal = 9.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    AppIcon(UiIcons.SpeakerFilled, "شنیدن توضیحات صوتی", Modifier.size(15.dp), tint = colors.primary)
-                    Text("PRO+", color = colors.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, fontSize = 9.sp)
+                    AppIcon(UiIcons.SpeakerFilled, "شنیدن صوت", Modifier.size(15.dp), tint = categoryTint)
+                    Text("صوت", color = categoryTint, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -417,13 +413,55 @@ private fun SignGridCard(
 }
 
 @Composable
-private fun SignImageSlot(imageRes: Int?) {
+private fun BlurReveal(
+    hidden: Boolean,
+    revealLabel: String,
+    onReveal: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(16.dp)
+    val blurRadius by animateDpAsState(
+        targetValue = if (hidden && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 8.dp else 0.dp,
+        animationSpec = tween(230),
+        label = "sign-spoiler-blur",
+    )
     Box(
-        Modifier.fillMaxWidth().height(105.dp).clip(shape)
-            .background(Brush.linearGradient(listOf(colors.primaryContainer.copy(alpha = .9f), colors.surfaceVariant)))
-            .border(1.dp, colors.primary.copy(alpha = .09f), shape),
+        modifier.clip(RoundedCornerShape(13.dp))
+            .then(if (hidden) Modifier.clickable(onClickLabel = revealLabel, role = Role.Button, onClick = onReveal) else Modifier)
+            .semantics { if (hidden) contentDescription = "$revealLabel؛ برای نمایش لمس کن" },
+    ) {
+        Box(
+            Modifier.fillMaxWidth()
+                .then(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Modifier.blur(blurRadius) else Modifier)
+                .graphicsLayer { if (hidden && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) alpha = .08f },
+        ) {
+            content()
+        }
+        if (hidden) {
+            Row(
+                Modifier.align(Alignment.Center).clip(CircleShape)
+                    .background(colors.surface.copy(alpha = .94f))
+                    .border(1.dp, colors.outlineVariant.copy(alpha = .7f), CircleShape)
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                AppIcon(UiIcons.EyeClosed, null, Modifier.size(14.dp), tint = colors.primary)
+                Text("نمایش", color = colors.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SignImageSlot(imageRes: Int?, tint: Color) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(13.dp)
+    Box(
+        Modifier.fillMaxWidth().aspectRatio(1f).clip(shape)
+            .background(Brush.linearGradient(listOf(tint.copy(alpha = .14f), colors.surfaceVariant)))
+            .border(1.dp, tint.copy(alpha = .20f), shape),
         contentAlignment = Alignment.Center,
     ) {
         if (imageRes != null) {
@@ -431,15 +469,15 @@ private fun SignImageSlot(imageRes: Int?) {
                 painter = painterResource(imageRes),
                 contentDescription = "تصویر تابلو",
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize().padding(9.dp),
+                modifier = Modifier.fillMaxSize().padding(8.dp),
             )
         } else {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Box(
-                    Modifier.size(43.dp).clip(RoundedCornerShape(15.dp)).background(colors.surface.copy(alpha = .86f)),
+                    Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(colors.surface.copy(alpha = .88f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AppIcon(UiIcons.Flag, null, Modifier.size(22.dp), tint = colors.primary)
+                    AppIcon(UiIcons.Flag, null, Modifier.size(21.dp), tint = tint)
                 }
                 Text("جایگاه تصویر", color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp)
             }
