@@ -1,5 +1,6 @@
 package ir.hamid.ayeenname.ui
 
+import android.content.Context
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -8,7 +9,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,11 +50,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,20 +71,26 @@ private data class TrafficSign(
     val imageRes: Int? = null,
 )
 
-private enum class SignDisplayMode(val label: String, val icon: Int) {
+private enum class SignDisplayMode(val label: String, val icon: Int?) {
     Both("هر دو", UiIcons.Eye),
     SignOnly("فقط تابلو", UiIcons.Flag),
-    NameOnly("فقط نام", UiIcons.Bookmark),
+    NameOnly("فقط نام", null),
 }
 
-private data class SignCategory(val title: String, val tint: Color)
+private data class SignCategory(
+    val title: String,
+    val chipLabel: String,
+    val tint: Color,
+    val savedOnly: Boolean = false,
+)
 
 private val signCategories = listOf(
-    SignCategory("همه", Color(0xFF0066D9)),
-    SignCategory("اخطاری", Color(0xFFE99A25)),
-    SignCategory("انتظامی", Color(0xFFE35D61)),
-    SignCategory("راهنمایی", Color(0xFF6674D9)),
-    SignCategory("اطلاعاتی", Color(0xFF159B86)),
+    SignCategory("همه", "همه", Color(0xFF0066D9)),
+    SignCategory("اخطاری", "اخطاری", Color(0xFFE99A25)),
+    SignCategory("انتظامی", "انتظامی", Color(0xFFE35D61)),
+    SignCategory("راهنمایی", "راهنما", Color(0xFF6674D9)),
+    SignCategory("اطلاعاتی", "اطلاعات", Color(0xFF159B86)),
+    SignCategory("نشان‌شده‌ها", "نشان", Color(0xFF9164D8), savedOnly = true),
 )
 
 private val trafficSigns = listOf(
@@ -116,10 +124,20 @@ internal fun TrafficSignsPage(
         .coerceAtLeast(0)
     val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { signCategories.size })
     val scope = rememberCoroutineScope()
+    val appContext = LocalContext.current.applicationContext
+    val preferences = remember(appContext) {
+        appContext.getSharedPreferences("traffic_signs", Context.MODE_PRIVATE)
+    }
+    var markedSignNames by remember(preferences) {
+        mutableStateOf(preferences.getStringSet("marked_sign_names", mutableSetOf<String>())?.toSet().orEmpty())
+    }
     var displayMode by remember { mutableStateOf(SignDisplayMode.Both) }
     val colors = MaterialTheme.colorScheme
-    val selectedCategory = signCategories[pagerState.currentPage.coerceIn(signCategories.indices)].title
-    val visibleCount = trafficSigns.count { selectedCategory == "همه" || it.category == selectedCategory }
+    val toggleMark: (String) -> Unit = { signName ->
+        val updated = if (signName in markedSignNames) markedSignNames - signName else markedSignNames + signName
+        markedSignNames = updated
+        preferences.edit().putStringSet("marked_sign_names", updated.toMutableSet()).apply()
+    }
 
     LaunchedEffect(title) {
         val targetPage = signCategories.indexOfFirst { it.title == if (title.contains("اخطاری")) "اخطاری" else "همه" }
@@ -130,69 +148,36 @@ internal fun TrafficSignsPage(
     Column(Modifier.fillMaxSize()) {
         Column(
             Modifier.fillMaxWidth().background(colors.background)
-                .padding(start = 20.dp, end = 20.dp, top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 9.dp, bottom = 10.dp),
+                .padding(start = 16.dp, end = 16.dp, top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 6.dp, bottom = 8.dp),
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Row(
-                    Modifier.clip(CircleShape).background(colors.surface).border(1.dp, colors.outlineVariant, CircleShape)
-                        .clickable(onClick = onBack).padding(start = 12.dp, end = 15.dp, top = 8.dp, bottom = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp),
-                ) {
-                    AppIcon(UiIcons.Back, "بازگشت", Modifier.size(16.dp).graphicsLayer { scaleX = -1f }, tint = colors.primary)
-                    Text("بازگشت", color = colors.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
-                }
-                Text("کتابخانهٔ علائم", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-            }
-            Spacer(Modifier.height(12.dp))
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("تابلوهای راهنمایی", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text("مرور تصویری و یادگیری نشانه‌ها", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                }
+            Box(Modifier.fillMaxWidth().height(42.dp), contentAlignment = Alignment.Center) {
+                Text("تابلوها", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Box(
-                    Modifier.size(48.dp).clip(RoundedCornerShape(17.dp))
-                        .background(Brush.linearGradient(listOf(colors.primary, Color(0xFF4E82E8)))),
+                    Modifier.align(Alignment.CenterStart).size(38.dp).clip(CircleShape)
+                        .background(colors.surface).border(1.dp, colors.outlineVariant, CircleShape)
+                        .clickable(onClick = onBack),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AppIcon(UiIcons.Flag, null, Modifier.size(23.dp), tint = Color.White)
+                    AppIcon(UiIcons.Back, "بازگشت", Modifier.size(17.dp).graphicsLayer { scaleX = -1f }, tint = colors.primary)
                 }
             }
-            Spacer(Modifier.height(17.dp))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("دسته‌بندی", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Text("$visibleCount تابلو", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-            }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                Modifier.fillMaxWidth().selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 signCategories.forEachIndexed { index, category ->
-                    val count = trafficSigns.count { category.title == "همه" || it.category == category.title }
                     SignCategoryChip(
                         category = category,
-                        count = count,
                         selected = pagerState.currentPage == index,
+                        modifier = Modifier.weight(1f),
                         onClick = {
                             if (pagerState.currentPage != index) scope.launch { pagerState.animateScrollToPage(index) }
                         },
                     )
                 }
             }
-            Spacer(Modifier.height(13.dp))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("حالت مرور", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    Text("بخش تار را لمس کن تا آشکار شود", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-                }
-                AppIcon(UiIcons.Eye, null, Modifier.size(17.dp), tint = colors.primary)
-            }
-            Spacer(Modifier.height(7.dp))
+            Spacer(Modifier.height(8.dp))
             SignDisplayControl(selected = displayMode, onSelect = { displayMode = it })
         }
 
@@ -204,14 +189,35 @@ internal fun TrafficSignsPage(
             pageSpacing = 10.dp,
         ) { page ->
             val category = signCategories[page]
-            val signs = trafficSigns.filter { category.title == "همه" || it.category == category.title }
+            val signs = if (category.savedOnly) {
+                trafficSigns.filter { it.name in markedSignNames }
+            } else {
+                trafficSigns.filter { category.title == "همه" || it.category == category.title }
+            }
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                     .padding(start = 20.dp, end = 20.dp, bottom = 126.dp),
             ) {
                 Spacer(Modifier.height(7.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("فهرست تابلوها", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        if (category.savedOnly) "نشان‌شده‌ها" else "فهرست تابلوها",
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    if (category.savedOnly) {
+                        Text(
+                            "PRO+",
+                            Modifier.clip(CircleShape).background(category.tint.copy(alpha = .13f))
+                                .clickable(onClick = onOpenSubscription)
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            color = category.tint,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Spacer(Modifier.size(7.dp))
+                    }
                     Box(
                         Modifier.clip(CircleShape).background(category.tint.copy(alpha = .12f))
                             .padding(horizontal = 10.dp, vertical = 5.dp),
@@ -220,23 +226,54 @@ internal fun TrafficSignsPage(
                     }
                 }
                 Spacer(Modifier.height(11.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                    signs.chunked(2).forEach { pair ->
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(11.dp),
-                            verticalAlignment = Alignment.Top,
+                if (signs.isEmpty()) {
+                    Card(
+                        Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = colors.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                    ) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 28.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(9.dp),
                         ) {
-                            pair.forEach { sign ->
-                                SignGridCard(
-                                    sign = sign,
-                                    displayMode = displayMode,
-                                    categoryTint = signCategories.firstOrNull { it.title == sign.category }?.tint ?: colors.primary,
-                                    modifier = Modifier.weight(1f),
-                                    onAudioClick = onOpenSubscription,
-                                )
+                            Box(
+                                Modifier.size(52.dp).clip(CircleShape).background(category.tint.copy(alpha = .12f)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                AppIcon(UiIcons.Bookmark, null, Modifier.size(23.dp), tint = category.tint)
                             }
-                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            Text("هنوز تابلویی نشان نشده", fontWeight = FontWeight.Bold)
+                            Text(
+                                "برای نگه‌داشتن یک تابلو، نشانک پایین کارت آن را بزن.",
+                                color = colors.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                        signs.chunked(2).forEach { pair ->
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(11.dp),
+                                verticalAlignment = Alignment.Top,
+                            ) {
+                                pair.forEach { sign ->
+                                    SignGridCard(
+                                        sign = sign,
+                                        displayMode = displayMode,
+                                        categoryTint = signCategories.firstOrNull { it.title == sign.category }?.tint ?: colors.primary,
+                                        isMarked = sign.name in markedSignNames,
+                                        modifier = Modifier.weight(1f),
+                                        onAudioClick = onOpenSubscription,
+                                        onBookmarkClick = { toggleMark(sign.name) },
+                                    )
+                                }
+                                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            }
                         }
                     }
                 }
@@ -248,8 +285,8 @@ internal fun TrafficSignsPage(
 @Composable
 private fun SignCategoryChip(
     category: SignCategory,
-    count: Int,
     selected: Boolean,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -264,23 +301,22 @@ private fun SignCategoryChip(
         animationSpec = tween(190),
         label = "sign-category-ink",
     )
-    Row(
-        Modifier.clip(shape).background(container)
+    Box(
+        modifier.height(34.dp).clip(shape).background(container)
             .border(1.dp, if (selected) category.tint else colors.outlineVariant, shape)
             .selectable(selected = selected, onClick = onClick, role = Role.Tab)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .semantics { contentDescription = category.title },
+        contentAlignment = Alignment.Center,
     ) {
-        if (!selected) Box(Modifier.size(6.dp).clip(CircleShape).background(category.tint))
-        Text(category.title, color = ink, style = MaterialTheme.typography.labelMedium, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
         Text(
-            count.toString(),
-            Modifier.clip(CircleShape).background(if (selected) Color.White.copy(alpha = .19f) else colors.surfaceVariant)
-                .padding(horizontal = 5.dp, vertical = 2.dp),
-            color = if (selected) Color.White else colors.onSurfaceVariant,
+            category.chipLabel,
+            modifier = Modifier.padding(horizontal = 2.dp),
+            color = ink,
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            fontSize = 9.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -315,7 +351,11 @@ private fun SignDisplayControl(selected: SignDisplayMode, onSelect: (SignDisplay
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
             ) {
-                AppIcon(mode.icon, null, Modifier.size(15.dp), tint = ink)
+                if (mode.icon != null) {
+                    AppIcon(mode.icon, null, Modifier.size(15.dp), tint = ink)
+                } else {
+                    Text("Aa", color = ink, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                }
                 Text(
                     mode.label,
                     color = ink,
@@ -334,8 +374,10 @@ private fun SignGridCard(
     sign: TrafficSign,
     displayMode: SignDisplayMode,
     categoryTint: Color,
+    isMarked: Boolean,
     modifier: Modifier = Modifier,
     onAudioClick: () -> Unit,
+    onBookmarkClick: () -> Unit,
 ) {
     var revealed by remember(sign.name, displayMode) { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
@@ -397,15 +439,35 @@ private fun SignGridCard(
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
                 )
-                Row(
-                    Modifier.clip(CircleShape).background(categoryTint.copy(alpha = .11f))
-                        .clickable(onClick = onAudioClick)
-                        .padding(horizontal = 9.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    AppIcon(UiIcons.SpeakerFilled, "شنیدن صوت", Modifier.size(15.dp), tint = categoryTint)
-                    Text("صوت", color = categoryTint, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row(
+                        Modifier.clip(CircleShape).background(categoryTint.copy(alpha = .11f))
+                            .clickable(onClick = onAudioClick)
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        AppIcon(UiIcons.SpeakerFilled, "شنیدن صوت", Modifier.size(15.dp), tint = categoryTint)
+                        Text("صوت", color = categoryTint, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    }
+                    Box(
+                        Modifier.size(30.dp).clip(CircleShape)
+                            .background(if (isMarked) categoryTint else colors.surfaceVariant)
+                            .clickable(
+                                onClickLabel = if (isMarked) "حذف از نشان‌شده‌ها" else "افزودن به نشان‌شده‌ها · پرو پلاس",
+                                role = Role.Button,
+                                onClick = onBookmarkClick,
+                            )
+                            .semantics { contentDescription = if (isMarked) "حذف از نشان‌شده‌ها" else "نشان‌کردن تابلو؛ پرو پلاس" },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        AppIcon(
+                            if (isMarked) UiIcons.BookmarkFilled else UiIcons.Bookmark,
+                            null,
+                            Modifier.size(15.dp),
+                            tint = if (isMarked) Color.White else colors.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
