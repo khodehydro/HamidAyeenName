@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -44,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -93,6 +96,12 @@ fun AyinNameApp(
     var showSplash by remember { mutableStateOf(true) }
     val context = LocalContext.current
     val tabPagerState = rememberPagerState(pageCount = { Tab.entries.size })
+    val tabPosition by remember(tabPagerState) {
+        derivedStateOf {
+            (tabPagerState.currentPage + tabPagerState.currentPageOffsetFraction)
+                .coerceIn(0f, (Tab.entries.size - 1).toFloat())
+        }
+    }
 
     LaunchedEffect(selectedTab) {
         if (tabPagerState.currentPage != selectedTab) tabPagerState.animateScrollToPage(selectedTab)
@@ -163,10 +172,11 @@ fun AyinNameApp(
                         }
                     }
                     FloatingTabBar(
-                        selectedTab = if (showSettings) -1 else selectedTab,
+                        selectedTab = if (showSettings) -1 else tabPagerState.targetPage,
+                        activePosition = if (showSettings) selectedTab.toFloat() else tabPosition,
                         onSelect = { selectedTab = it; currentSection = null; showSettings = false },
                         modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
-                            .padding(start = 28.dp, end = 28.dp, bottom = 10.dp),
+                            .padding(start = 34.dp, end = 34.dp, bottom = 10.dp),
                     )
                 }
             }
@@ -192,46 +202,57 @@ fun AyinNameApp(
 }
 
 @Composable
-private fun FloatingTabBar(selectedTab: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+private fun FloatingTabBar(
+    selectedTab: Int,
+    activePosition: Float,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val icons = listOf(
         UiIcons.Home to UiIcons.HomeFilled,
         UiIcons.Book to UiIcons.BookFilled,
         UiIcons.Quiz to UiIcons.QuizFilled,
         UiIcons.Review to UiIcons.ReviewFilled,
     )
-    val shape = RoundedCornerShape(27.dp)
-    Row(
+    val shape = CircleShape
+    BoxWithConstraints(
         modifier.fillMaxWidth()
             .shadow(18.dp, shape, ambientColor = Color(0x660066D9), spotColor = Color(0x660066D9))
             .clip(shape)
             .background(BrandBlue)
-            .border(1.dp, Color.White.copy(alpha = .18f), shape)
-            .padding(horizontal = 6.dp, vertical = 7.dp),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .border(1.dp, Color.White.copy(alpha = .2f), shape)
+            .padding(horizontal = 7.dp, vertical = 7.dp),
     ) {
-        Tab.entries.forEachIndexed { index, tab ->
-            val selected = selectedTab == index
-            Column(
-                Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(20.dp))
-                    .background(if (selected) Color.White.copy(alpha = .17f) else Color.Transparent)
-                    .clickable { onSelect(index) }
-                    .padding(vertical = 4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                AppIcon(
-                    if (selected) icons[index].second else icons[index].first,
-                    contentDescription = tab.title,
-                    modifier = Modifier.size(21.dp),
-                    tint = Color.White,
-                )
-                Text(
-                    tab.title,
-                    fontSize = 10.sp,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    color = Color.White,
-                )
+        val gap = 3.dp
+        val slotWidth = (maxWidth - gap * (Tab.entries.size - 1).toFloat()) / Tab.entries.size.toFloat()
+        Box(
+            Modifier.offset(x = (slotWidth + gap) * activePosition.coerceIn(0f, (Tab.entries.size - 1).toFloat()))
+                .width(slotWidth).height(52.dp).clip(CircleShape)
+                .background(Color.White.copy(alpha = .17f)),
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+            Tab.entries.forEachIndexed { index, tab ->
+                val selected = selectedTab == index
+                Column(
+                    Modifier.weight(1f).height(52.dp).clip(CircleShape)
+                        .clickable { onSelect(index) }
+                        .padding(vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    AppIcon(
+                        if (selected) icons[index].second else icons[index].first,
+                        contentDescription = tab.title,
+                        modifier = Modifier.size(21.dp),
+                        tint = Color.White,
+                    )
+                    Text(
+                        tab.title,
+                        fontSize = 10.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        color = Color.White,
+                    )
+                }
             }
         }
     }
