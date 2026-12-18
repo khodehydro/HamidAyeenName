@@ -42,6 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ir.hamid.ayeenname.ui.icons.AppIcon
+import ir.hamid.ayeenname.ui.icons.UiIcons
 
 private enum class DrivingPlan(val title: String, val duration: String, val price: String) {
     Free("رایگان", "بدون محدودیت زمانی", "رایگان"),
@@ -66,12 +68,17 @@ internal fun SubscriptionSheetContent(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         BoxHandle()
-        Text("انتخاب اشتراک", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text(
-            "طرح متناسب با مسیر یادگیری‌ات را انتخاب کن.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onSurfaceVariant,
-        )
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(colors.primaryContainer).padding(15.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            AppIcon(UiIcons.CrownFilled, null, Modifier.size(25.dp), tint = colors.primary)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("انتخاب اشتراک", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("طرح متناسب با مسیر یادگیری‌ات را انتخاب کن.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
+        }
 
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             plans.forEach { option ->
@@ -184,12 +191,11 @@ private fun PlanChoiceRow(plan: DrivingPlan, selected: Boolean, onClick: () -> U
     ) {
         androidx.compose.foundation.layout.Box(
             Modifier.size(21.dp).clip(CircleShape)
-                .border(2.dp, if (selected) colors.primary else colors.outline, CircleShape),
+                .background(if (selected) colors.primary else Color.Transparent)
+                .border(1.5.dp, if (selected) colors.primary else colors.outline, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            if (selected) androidx.compose.foundation.layout.Box(
-                Modifier.size(11.dp).clip(CircleShape).background(colors.primary),
-            )
+            if (selected) AppIcon(UiIcons.CheckFilled, null, Modifier.size(13.dp), tint = colors.onPrimary)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(plan.title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
@@ -222,19 +228,25 @@ private fun ComparisonRow(
             lineHeight = 17.sp,
         )
         values.forEachIndexed { index, value ->
-            Text(
-                value,
-                Modifier.width(76.dp),
-                textAlign = TextAlign.Center,
-                style = if (header) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodySmall,
-                fontWeight = if (header || checks?.getOrNull(index) == true) FontWeight.Bold else FontWeight.Normal,
-                color = when {
-                    checks?.getOrNull(index) == true -> Color(0xFF2E9E63)
-                    value == "—" -> colors.onSurfaceVariant.copy(alpha = .65f)
-                    else -> colors.onSurface
-                },
-                lineHeight = 17.sp,
-            )
+            if (checks != null && !header) {
+                Row(Modifier.width(76.dp), horizontalArrangement = Arrangement.Center) {
+                    if (checks.getOrNull(index) == true) {
+                        AppIcon(UiIcons.CheckFilled, null, Modifier.size(16.dp), tint = Color(0xFF2E9E63))
+                    } else {
+                        Text("—", color = colors.onSurfaceVariant.copy(alpha = .65f), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            } else {
+                Text(
+                    value,
+                    Modifier.width(76.dp),
+                    textAlign = TextAlign.Center,
+                    style = if (header) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodySmall,
+                    fontWeight = if (header) FontWeight.Bold else FontWeight.Normal,
+                    color = colors.onSurface,
+                    lineHeight = 17.sp,
+                )
+            }
         }
     }
 }

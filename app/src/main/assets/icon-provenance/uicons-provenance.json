@@ -1,0 +1,716 @@
+{
+  "package": "@flaticon/flaticon-uicons",
+  "version": "3.3.1",
+  "style": "Regular Rounded",
+  "icons": {
+    "Back": {
+      "glyph": "arrow-left",
+      "codepoint": "0xf197",
+      "drawable": "uicon_back",
+      "style": "Regular Rounded"
+    },
+    "Home": {
+      "glyph": "home",
+      "codepoint": "0xf7b8",
+      "drawable": "uicon_home",
+      "style": "Regular Rounded"
+    },
+    "Explore": {
+      "glyph": "compass-alt",
+      "codepoint": "0xf4bd",
+      "drawable": "uicon_explore",
+      "style": "Regular Rounded"
+    },
+    "Review": {
+      "glyph": "layers",
+      "codepoint": "0xf87c",
+      "drawable": "uicon_review",
+      "style": "Regular Rounded"
+    },
+    "Library": {
+      "glyph": "books",
+      "codepoint": "0xf28d",
+      "drawable": "uicon_library",
+      "style": "Regular Rounded"
+    },
+    "User": {
+      "glyph": "user",
+      "codepoint": "0xfea0",
+      "drawable": "uicon_user",
+      "style": "Regular Rounded"
+    },
+    "Play": {
+      "glyph": "play",
+      "codepoint": "0xfa9e",
+      "drawable": "uicon_play",
+      "style": "Regular Rounded"
+    },
+    "Pause": {
+      "glyph": "pause",
+      "codepoint": "0xfa0c",
+      "drawable": "uicon_pause",
+      "style": "Regular Rounded"
+    },
+    "Lock": {
+      "glyph": "lock",
+      "codepoint": "0xf8d5",
+      "drawable": "uicon_lock",
+      "style": "Regular Rounded"
+    },
+    "LockOpen": {
+      "glyph": "lock-open-alt",
+      "codepoint": "0xf8d4",
+      "drawable": "uicon_lock_open",
+      "style": "Regular Rounded"
+    },
+    "Bookmark": {
+      "glyph": "bookmark",
+      "codepoint": "0xf28b",
+      "drawable": "uicon_bookmark",
+      "style": "Regular Rounded"
+    },
+    "Quiz": {
+      "glyph": "clipboard-check",
+      "codepoint": "0xf438",
+      "drawable": "uicon_quiz",
+      "style": "Regular Rounded"
+    },
+    "Repeat": {
+      "glyph": "arrows-repeat",
+      "codepoint": "0xf1c4",
+      "drawable": "uicon_repeat",
+      "style": "Regular Rounded"
+    },
+    "Replay10": {
+      "glyph": "replay-10",
+      "codepoint": "0xfb41",
+      "drawable": "uicon_replay10",
+      "style": "Regular Rounded"
+    },
+    "Replay5": {
+      "glyph": "replay-10",
+      "codepoint": "0xfb41",
+      "drawable": "uicon_replay5",
+      "style": "Regular Rounded",
+      "derived": "replay-10 arrow and clock hand with a stroked 5 (ReeView 5 seconds back)"
+    },
+    "Forward10": {
+      "glyph": "time-forward-ten",
+      "codepoint": "0xfda6",
+      "drawable": "uicon_forward10",
+      "style": "Regular Rounded"
+    },
+    "Volume": {
+      "glyph": "volume",
+      "codepoint": "0xfed0",
+      "drawable": "uicon_volume",
+      "style": "Regular Rounded"
+    },
+    "Mute": {
+      "glyph": "volume-mute",
+      "codepoint": "0xfecd",
+      "drawable": "uicon_mute",
+      "style": "Regular Rounded"
+    },
+    "Star": {
+      "glyph": "star",
+      "codepoint": "0xfce9",
+      "drawable": "uicon_star",
+      "style": "Regular Rounded"
+    },
+    "Crown": {
+      "glyph": "crown",
+      "codepoint": "0xf4f9",
+      "drawable": "uicon_crown",
+      "style": "Regular Rounded"
+    },
+    "Check": {
+      "glyph": "check",
+      "codepoint": "0xf3c8",
+      "drawable": "uicon_check",
+      "style": "Regular Rounded"
+    },
+    "All": {
+      "glyph": "apps",
+      "codepoint": "0xf16c",
+      "drawable": "uicon_all",
+      "style": "Regular Rounded"
+    },
+    "Globe": {
+      "glyph": "language",
+      "codepoint": "0xf868",
+      "drawable": "uicon_globe",
+      "style": "Regular Rounded"
+    },
+    "Search": {
+      "glyph": "search",
+      "codepoint": "0xfbba",
+      "drawable": "uicon_search",
+      "style": "Regular Rounded"
+    },
+    "Coffee": {
+      "glyph": "coffee",
+      "codepoint": "0xf48f",
+      "drawable": "uicon_coffee",
+      "style": "Regular Rounded"
+    },
+    "Share": {
+      "glyph": "share",
+      "codepoint": "0xfbd5",
+      "drawable": "uicon_share",
+      "style": "Regular Rounded"
+    },
+    "Lyrics": {
+      "glyph": "music-alt",
+      "codepoint": "0xf994",
+      "drawable": "uicon_lyrics",
+      "style": "Regular Rounded"
+    },
+    "Notes": {
+      "glyph": "document",
+      "codepoint": "0xf57a",
+      "drawable": "uicon_notes",
+      "style": "Regular Rounded"
+    },
+    "Words": {
+      "glyph": "book-alt",
+      "codepoint": "0xf274",
+      "drawable": "uicon_words",
+      "style": "Regular Rounded"
+    },
+    "Phrases": {
+      "glyph": "comment-alt",
+      "codepoint": "0xf4a1",
+      "drawable": "uicon_phrases",
+      "style": "Regular Rounded"
+    },
+    "Original": {
+      "glyph": "text",
+      "codepoint": "0xfd85",
+      "drawable": "uicon_original",
+      "style": "Regular Rounded"
+    },
+    "Lines": {
+      "glyph": "list",
+      "codepoint": "0xf8c4",
+      "drawable": "uicon_lines",
+      "style": "Regular Rounded"
+    },
+    "WordMode": {
+      "glyph": "text-size",
+      "codepoint": "0xfd82",
+      "drawable": "uicon_word_mode",
+      "style": "Regular Rounded"
+    },
+    "System": {
+      "glyph": "computer",
+      "codepoint": "0xf4cc",
+      "drawable": "uicon_system",
+      "style": "Regular Rounded"
+    },
+    "Light": {
+      "glyph": "sun",
+      "codepoint": "0xfd17",
+      "drawable": "uicon_light",
+      "style": "Regular Rounded"
+    },
+    "Dark": {
+      "glyph": "moon",
+      "codepoint": "0xf972",
+      "drawable": "uicon_dark",
+      "style": "Regular Rounded"
+    },
+    "Eye": {
+      "glyph": "eye",
+      "codepoint": "0xf5f8",
+      "drawable": "uicon_eye",
+      "style": "Regular Rounded"
+    },
+    "EyeClosed": {
+      "glyph": "eye-crossed",
+      "codepoint": "0xf5f5",
+      "drawable": "uicon_eye_closed",
+      "style": "Regular Rounded"
+    },
+    "HomeFilled": {
+      "glyph": "home",
+      "codepoint": "0xf7ad",
+      "drawable": "uicon_home_filled",
+      "style": "Solid Rounded"
+    },
+    "ExploreFilled": {
+      "glyph": "compass-alt",
+      "codepoint": "0xf4b5",
+      "drawable": "uicon_explore_filled",
+      "style": "Solid Rounded"
+    },
+    "ReviewFilled": {
+      "glyph": "layers",
+      "codepoint": "0xf86f",
+      "drawable": "uicon_review_filled",
+      "style": "Solid Rounded"
+    },
+    "LibraryFilled": {
+      "glyph": "books",
+      "codepoint": "0xf28b",
+      "drawable": "uicon_library_filled",
+      "style": "Solid Rounded"
+    },
+    "CrownFilled": {
+      "glyph": "crown",
+      "codepoint": "0xf4ef",
+      "drawable": "uicon_crown_filled",
+      "style": "Solid Rounded"
+    },
+    "PlayFilled": {
+      "glyph": "play",
+      "codepoint": "0xfa7f",
+      "drawable": "uicon_play_filled",
+      "style": "Solid Rounded"
+    },
+    "PauseFilled": {
+      "glyph": "pause",
+      "codepoint": "0xf9fc",
+      "drawable": "uicon_pause_filled",
+      "style": "Solid Rounded"
+    },
+    "CoffeeFilled": {
+      "glyph": "coffee",
+      "codepoint": "0xf487",
+      "drawable": "uicon_coffee_filled",
+      "style": "Solid Rounded"
+    },
+    "ShareFilled": {
+      "glyph": "share",
+      "codepoint": "0xfbaf",
+      "drawable": "uicon_share_filled",
+      "style": "Solid Rounded"
+    },
+    "BookmarkFilled": {
+      "glyph": "bookmark",
+      "codepoint": "0xf289",
+      "drawable": "uicon_bookmark_filled",
+      "style": "Solid Rounded"
+    },
+    "LyricsFilled": {
+      "glyph": "music-alt",
+      "codepoint": "0xf985",
+      "drawable": "uicon_lyrics_filled",
+      "style": "Solid Rounded"
+    },
+    "NotesFilled": {
+      "glyph": "document",
+      "codepoint": "0xf56e",
+      "drawable": "uicon_notes_filled",
+      "style": "Solid Rounded"
+    },
+    "WordsFilled": {
+      "glyph": "book-alt",
+      "codepoint": "0xf272",
+      "drawable": "uicon_words_filled",
+      "style": "Solid Rounded"
+    },
+    "PhrasesFilled": {
+      "glyph": "comment-alt",
+      "codepoint": "0xf499",
+      "drawable": "uicon_phrases_filled",
+      "style": "Solid Rounded"
+    },
+    "OriginalFilled": {
+      "glyph": "text",
+      "codepoint": "0xfd5b",
+      "drawable": "uicon_original_filled",
+      "style": "Solid Rounded"
+    },
+    "LinesFilled": {
+      "glyph": "list",
+      "codepoint": "0xf8b7",
+      "drawable": "uicon_lines_filled",
+      "style": "Solid Rounded"
+    },
+    "WordModeFilled": {
+      "glyph": "text-size",
+      "codepoint": "0xfd58",
+      "drawable": "uicon_word_mode_filled",
+      "style": "Solid Rounded"
+    },
+    "AllFilled": {
+      "glyph": "apps",
+      "codepoint": "0xf16d",
+      "drawable": "uicon_all_filled",
+      "style": "Solid Rounded"
+    },
+    "CheckFilled": {
+      "glyph": "check",
+      "codepoint": "0xf3c0",
+      "drawable": "uicon_check_filled",
+      "style": "Solid Rounded"
+    },
+    "GlobeFilled": {
+      "glyph": "language",
+      "codepoint": "0xf85b",
+      "drawable": "uicon_globe_filled",
+      "style": "Solid Rounded"
+    },
+    "VolumeFilled": {
+      "glyph": "volume",
+      "codepoint": "0xfea8",
+      "drawable": "uicon_volume_filled",
+      "style": "Solid Rounded"
+    },
+    "SystemFilled": {
+      "glyph": "computer",
+      "codepoint": "0xf4c4",
+      "drawable": "uicon_system_filled",
+      "style": "Solid Rounded"
+    },
+    "LightFilled": {
+      "glyph": "sun",
+      "codepoint": "0xfcef",
+      "drawable": "uicon_light_filled",
+      "style": "Solid Rounded"
+    },
+    "DarkFilled": {
+      "glyph": "moon",
+      "codepoint": "0xf962",
+      "drawable": "uicon_dark_filled",
+      "style": "Solid Rounded"
+    },
+    "AddToHome": {
+      "glyph": "house-medical",
+      "codepoint": "0xf7e2",
+      "drawable": "uicon_add_to_home",
+      "style": "Regular Rounded"
+    },
+    "Comment": {
+      "glyph": "comment",
+      "codepoint": "0xf4b8",
+      "drawable": "uicon_comment",
+      "style": "Regular Rounded"
+    },
+    "CommentFilled": {
+      "glyph": "comment",
+      "codepoint": "0xf4b0",
+      "drawable": "uicon_comment_filled",
+      "style": "Solid Rounded"
+    },
+    "Heart": {
+      "glyph": "heart",
+      "codepoint": "0xf7a0",
+      "drawable": "uicon_heart",
+      "style": "Regular Rounded"
+    },
+    "HeartFilled": {
+      "glyph": "heart",
+      "codepoint": "0xf794",
+      "drawable": "uicon_heart_filled",
+      "style": "Solid Rounded"
+    },
+    "MoreDots": {
+      "glyph": "menu-dots",
+      "codepoint": "0xf927",
+      "drawable": "uicon_menu_dots",
+      "style": "Regular Rounded"
+    },
+    "Flag": {
+      "glyph": "flag",
+      "codepoint": "0xf695",
+      "drawable": "uicon_flag",
+      "style": "Regular Rounded"
+    },
+    "SendFilled": {
+      "glyph": "paper-plane",
+      "codepoint": "0xf9e6",
+      "drawable": "uicon_paper_plane_filled",
+      "style": "Solid Rounded"
+    },
+    "Trash": {
+      "glyph": "trash",
+      "codepoint": "0xfe17",
+      "drawable": "uicon_trash",
+      "style": "Regular Rounded"
+    },
+    "Copy": {
+      "glyph": "copy-alt",
+      "codepoint": "0xf4db",
+      "drawable": "uicon_copy",
+      "style": "Regular Rounded"
+    },
+    "Pencil": {
+      "glyph": "pencil",
+      "codepoint": "0xfa29",
+      "drawable": "uicon_pencil",
+      "style": "Regular Rounded"
+    },
+    "PencilFilled": {
+      "glyph": "pencil",
+      "codepoint": "0xfa17",
+      "drawable": "uicon_pencil_filled",
+      "style": "Solid Rounded"
+    },
+    "Eraser": {
+      "glyph": "eraser",
+      "codepoint": "0xf5e2",
+      "drawable": "uicon_eraser",
+      "style": "Regular Rounded"
+    },
+    "Bulb": {
+      "glyph": "bulb",
+      "codepoint": "0xf304",
+      "drawable": "uicon_bulb",
+      "style": "Regular Rounded"
+    },
+    "Skip": {
+      "glyph": "forward",
+      "codepoint": "0xf6c7",
+      "drawable": "uicon_skip",
+      "style": "Regular Rounded"
+    },
+    "CloudDownload": {
+      "glyph": "cloud-download-alt",
+      "codepoint": "0xf463",
+      "drawable": "uicon_cloud_download",
+      "style": "Regular Rounded"
+    },
+    "CloudDownloadFilled": {
+      "glyph": "cloud-download-alt",
+      "codepoint": "0xf45b",
+      "drawable": "uicon_cloud_download_filled",
+      "style": "Solid Rounded"
+    },
+    "Fruit": {
+      "glyph": "watermelon",
+      "codepoint": "0xfeeb",
+      "drawable": "uicon_fruit",
+      "style": "Regular Rounded"
+    },
+    "FruitFilled": {
+      "glyph": "watermelon",
+      "codepoint": "0xfec2",
+      "drawable": "uicon_fruit_filled",
+      "style": "Solid Rounded"
+    },
+    "BookOpen": {
+      "glyph": "book-open-cover",
+      "codepoint": "0xf280",
+      "drawable": "uicon_book_open",
+      "style": "Regular Rounded"
+    },
+    "BookOpenFilled": {
+      "glyph": "book-open-cover",
+      "codepoint": "0xf27e",
+      "drawable": "uicon_book_open_filled",
+      "style": "Solid Rounded"
+    },
+    "ChevronForward": {
+      "glyph": "angle-small-right",
+      "codepoint": "0xf155",
+      "drawable": "uicon_chevron_forward",
+      "style": "Regular Rounded"
+    },
+    "Chalkboard": {
+      "glyph": "chalkboard",
+      "codepoint": "0xf398",
+      "drawable": "uicon_chalkboard",
+      "style": "Regular Rounded"
+    },
+    "ChalkboardFilled": {
+      "glyph": "chalkboard",
+      "codepoint": "0xf395",
+      "drawable": "uicon_chalkboard_filled",
+      "style": "Solid Rounded"
+    },
+    "Film": {
+      "glyph": "clapperboard-play",
+      "codepoint": "0xf430",
+      "drawable": "uicon_film",
+      "style": "Regular Rounded"
+    },
+    "FilmFilled": {
+      "glyph": "clapperboard-play",
+      "codepoint": "0xf429",
+      "drawable": "uicon_film_filled",
+      "style": "Solid Rounded"
+    },
+    "Gear": {
+      "glyph": "settings",
+      "codepoint": "0xfbd2",
+      "drawable": "uicon_gear",
+      "style": "Regular Rounded"
+    },
+    "UserFilled": {
+      "glyph": "user",
+      "codepoint": "0xfe78",
+      "drawable": "uicon_user_filled",
+      "style": "Solid Rounded"
+    },
+    "UserAdd": {
+      "glyph": "user-add",
+      "codepoint": "0xfe7a",
+      "drawable": "uicon_user_add",
+      "style": "Regular Rounded"
+    },
+    "Users": {
+      "glyph": "users-alt",
+      "codepoint": "0xfea1",
+      "drawable": "uicon_users",
+      "style": "Regular Rounded"
+    },
+    "Gift": {
+      "glyph": "gift",
+      "codepoint": "0xf6f5",
+      "drawable": "uicon_gift",
+      "style": "Regular Rounded"
+    },
+    "StarFilled": {
+      "glyph": "star",
+      "codepoint": "0xfcc1",
+      "drawable": "uicon_star_filled",
+      "style": "Solid Rounded"
+    },
+    "SparklesFilled": {
+      "glyph": "sparkles",
+      "codepoint": "0xfc5d",
+      "drawable": "uicon_sparkles_filled",
+      "style": "Solid Rounded"
+    },
+    "PlanetFilled": {
+      "glyph": "planet-ringed",
+      "codepoint": "0xfa73",
+      "drawable": "uicon_planet_filled",
+      "style": "Solid Rounded"
+    },
+    "MusicNoteFilled": {
+      "glyph": "music-note",
+      "codepoint": "0xf987",
+      "drawable": "uicon_music_note_filled",
+      "style": "Solid Rounded"
+    },
+    "Equalizer": {
+      "glyph": "sliders-v",
+      "codepoint": "0xfc40",
+      "drawable": "uicon_equalizer",
+      "style": "Regular Rounded"
+    },
+    "EqualizerFilled": {
+      "glyph": "sliders-v",
+      "codepoint": "0xfc1a",
+      "drawable": "uicon_equalizer_filled",
+      "style": "Solid Rounded"
+    },
+    "SpeakerFilled": {
+      "glyph": "speaker",
+      "codepoint": "0xfc5f",
+      "drawable": "uicon_speaker_filled",
+      "style": "Solid Rounded"
+    },
+    "WaveformFilled": {
+      "glyph": "waveform",
+      "codepoint": "0xfec8",
+      "drawable": "uicon_waveform_filled",
+      "style": "Solid Rounded"
+    },
+    "RotateLeft": {
+      "glyph": "rotate-left",
+      "codepoint": "0xfb68",
+      "drawable": "uicon_rotate_left",
+      "style": "Regular Rounded"
+    },
+    "ChevronDown": {
+      "glyph": "angle-small-down",
+      "codepoint": "0xf153",
+      "drawable": "uicon_chevron_down",
+      "style": "Regular Rounded"
+    },
+    "QuestionFilled": {
+      "glyph": "interrogation",
+      "codepoint": "0xf812",
+      "drawable": "uicon_question_filled",
+      "style": "Solid Rounded"
+    },
+    "MusicNote": {
+      "glyph": "music-note",
+      "codepoint": "0xf997",
+      "drawable": "uicon_music_note",
+      "style": "Regular Rounded"
+    },
+    "Shuffle": {
+      "glyph": "shuffle",
+      "codepoint": "0xfc03",
+      "drawable": "uicon_shuffle",
+      "style": "Regular Rounded"
+    },
+    "RepeatOne": {
+      "glyph": "arrows-repeat-1",
+      "codepoint": "0xf1c3",
+      "drawable": "uicon_repeat_one",
+      "style": "Regular Rounded"
+    },
+    "NextFilled": {
+      "glyph": "step-forward",
+      "codepoint": "0xfcca",
+      "drawable": "uicon_next_filled",
+      "style": "Solid Rounded"
+    },
+    "PreviousFilled": {
+      "glyph": "step-backward",
+      "codepoint": "0xfcc9",
+      "drawable": "uicon_previous_filled",
+      "style": "Solid Rounded"
+    },
+    "Phone": {
+      "glyph": "smartphone",
+      "codepoint": "0xfc44",
+      "drawable": "uicon_phone",
+      "style": "Regular Rounded"
+    },
+    "PhoneFilled": {
+      "glyph": "smartphone",
+      "codepoint": "0xfc1e",
+      "drawable": "uicon_phone_filled",
+      "style": "Solid Rounded"
+    },
+    "ListMusic": {
+      "glyph": "list-music",
+      "codepoint": "0xf8c2",
+      "drawable": "uicon_list_music",
+      "style": "Regular Rounded"
+    },
+    "Turtle": {
+      "glyph": "turtle",
+      "codepoint": "0xfe5e",
+      "drawable": "uicon_turtle",
+      "style": "Regular Rounded"
+    },
+    "Microphone": {
+      "glyph": "microphone",
+      "codepoint": "0xf944",
+      "drawable": "uicon_microphone",
+      "style": "Regular Rounded"
+    },
+    "MicrophoneFilled": {
+      "glyph": "microphone",
+      "codepoint": "0xf934",
+      "drawable": "uicon_microphone_filled",
+      "style": "Solid Rounded"
+    },
+    "ShieldCheck": {
+      "glyph": "shield-check",
+      "codepoint": "0xfbdb",
+      "drawable": "uicon_shield_check",
+      "style": "Regular Rounded"
+    },
+    "ShieldCheckFilled": {
+      "glyph": "shield-check",
+      "codepoint": "0xfbb5",
+      "drawable": "uicon_shield_check_filled",
+      "style": "Solid Rounded"
+    },
+    "Cross": {
+      "glyph": "cross-small",
+      "codepoint": "0xf4f6",
+      "drawable": "uicon_cross",
+      "style": "Regular Rounded"
+    }
+  }
+}
