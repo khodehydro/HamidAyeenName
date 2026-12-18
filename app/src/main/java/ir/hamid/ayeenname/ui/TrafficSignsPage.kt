@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -29,6 +30,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Card
@@ -65,6 +67,7 @@ import ir.hamid.ayeenname.ui.icons.UiIcons
 import kotlinx.coroutines.launch
 
 private data class TrafficSign(
+    val code: String,
     val name: String,
     val category: String,
     val description: String,
@@ -84,34 +87,29 @@ private data class SignCategory(
     val savedOnly: Boolean = false,
 )
 
-private val signCategories = listOf(
-    SignCategory("همه", "همه", Color(0xFF0066D9)),
-    SignCategory("اخطاری", "اخطاری", Color(0xFFE99A25)),
-    SignCategory("انتظامی", "انتظامی", Color(0xFFE35D61)),
-    SignCategory("راهنمایی", "راهنما", Color(0xFF6674D9)),
-    SignCategory("اطلاعاتی", "اطلاعات", Color(0xFF159B86)),
-    SignCategory("نشان‌شده‌ها", "نشان", Color(0xFF9164D8), savedOnly = true),
+// Keep old saved names renderable for existing Pro Plus users after the sample list was replaced.
+private val legacySavedTrafficSigns = listOf(
+    TrafficSign("legacy-bend-right", "پیچ خطرناک به راست", "اخطاری", "نشان‌شده از فهرست قبلی."),
+    TrafficSign("legacy-side-road", "تقاطع فرعی از راست", "اخطاری", "نشان‌شده از فهرست قبلی."),
+    TrafficSign("legacy-rockfall", "ریزش سنگ", "اخطاری", "نشان‌شده از فهرست قبلی."),
+    TrafficSign("legacy-animals", "عبور حیوانات", "اخطاری", "نشان‌شده از فهرست قبلی."),
+    TrafficSign("legacy-speed-60", "حداکثر سرعت ۶۰", "انتظامی", "نشان‌شده از فهرست قبلی."),
+    TrafficSign("legacy-right-direction", "جهت حرکت به راست", "انتظامی", "نشان‌شده از فهرست قبلی."),
+    TrafficSign("legacy-one-way", "مسیر یک‌طرفه", "اخباری", "نشان‌شده از فهرست قبلی."),
+    TrafficSign("legacy-dead-end", "بن‌بست", "اخباری", "نشان‌شده از فهرست قبلی."),
+    TrafficSign("legacy-freeway", "آزادراه", "اخباری", "نشان‌شده از فهرست قبلی."),
+    TrafficSign("legacy-fuel", "جایگاه سوخت", "اخباری", "نشان‌شده از فهرست قبلی."),
+    TrafficSign("legacy-rest", "محل استراحت", "اخباری", "نشان‌شده از فهرست قبلی."),
 )
 
-private val trafficSigns = listOf(
-    TrafficSign("پیچ خطرناک به راست", "اخطاری", "با کاهش سرعت، برای پیچ پیش رو آماده شوید."),
-    TrafficSign("تقاطع فرعی از راست", "اخطاری", "احتمال ورود خودرو از مسیر فرعی سمت راست وجود دارد."),
-    TrafficSign("گذرگاه عابر پیاده", "اخطاری", "نزدیک گذرگاه، سرعت را کم کنید و مراقب عابران باشید."),
-    TrafficSign("لغزندگی راه", "اخطاری", "از ترمز و تغییر مسیر ناگهانی خودداری کنید."),
-    TrafficSign("ریزش سنگ", "اخطاری", "با احتیاط از محدودهٔ احتمال ریزش عبور کنید."),
-    TrafficSign("عبور حیوانات", "اخطاری", "در مسیرهای علامت‌گذاری‌شده احتمال عبور حیوان وجود دارد."),
-    TrafficSign("ایست", "انتظامی", "پیش از خط ایست توقف کامل کنید و پس از اطمینان حرکت کنید."),
-    TrafficSign("رعایت حق تقدم", "انتظامی", "حق تقدم را به وسیلهٔ نقلیهٔ مسیر اصلی بدهید."),
-    TrafficSign("ورود ممنوع", "انتظامی", "ورود وسایل نقلیه از این مسیر ممنوع است."),
-    TrafficSign("سبقت ممنوع", "انتظامی", "در محدودهٔ این تابلو از وسیلهٔ نقلیهٔ دیگر سبقت نگیرید."),
-    TrafficSign("حداکثر سرعت ۶۰", "انتظامی", "سرعت خود را از حداکثر سرعت درج‌شده بیشتر نکنید."),
-    TrafficSign("توقف ممنوع", "انتظامی", "توقف وسیلهٔ نقلیه در محدودهٔ تابلو مجاز نیست."),
-    TrafficSign("جهت حرکت به راست", "راهنمایی", "حرکت در این مسیر باید به سمت راست انجام شود."),
-    TrafficSign("مسیر یک‌طرفه", "راهنمایی", "حرکت فقط در جهت مشخص‌شده مجاز است."),
-    TrafficSign("بن‌بست", "راهنمایی", "این مسیر به راه عبوری دیگری متصل نمی‌شود."),
-    TrafficSign("آزادراه", "راهنمایی", "ورودی یا مسیر پیش رو به آزادراه هدایت می‌کند."),
-    TrafficSign("جایگاه سوخت", "اطلاعاتی", "در مسیر پیش رو جایگاه سوخت قرار دارد."),
-    TrafficSign("محل استراحت", "اطلاعاتی", "امکان توقف و استراحت در مسیر پیش رو فراهم است."),
+private val signCategories = listOf(
+    SignCategory("همه", "همه", Color(0xFF0066D9)),
+    SignCategory("انتظامی", "انتظامی", Color(0xFFE35D61)),
+    SignCategory("اخطاری", "اخطاری", Color(0xFFE99A25)),
+    SignCategory("اخباری", "اخباری", Color(0xFF159B86)),
+    SignCategory("مکمل", "مکمل", Color(0xFF6674D9)),
+    SignCategory("سایر", "سایر", Color(0xFF7D8792)),
+    SignCategory("نشان‌شده‌ها", "نشان", Color(0xFF9164D8), savedOnly = true),
 )
 
 @Composable
@@ -121,8 +119,16 @@ internal fun TrafficSignsPage(
     onOpenSubscription: () -> Unit,
     hasProPlus: Boolean = false, // Wire to the verified subscription entitlement when billing is connected.
 ) {
-    val initialPage = signCategories.indexOfFirst { it.title == if (title.contains("اخطاری")) "اخطاری" else "همه" }
-        .coerceAtLeast(0)
+    val initialPage = signCategories.indexOfFirst { category ->
+        category.title == when {
+            title.contains("اخطاری") -> "اخطاری"
+            title.contains("انتظامی") -> "انتظامی"
+            title.contains("اخباری") || title.contains("اطلاعاتی") -> "اخباری"
+            title.contains("مکمل") -> "مکمل"
+            title.contains("سایر") -> "سایر"
+            else -> "همه"
+        }
+    }.coerceAtLeast(0)
     val pagerState = rememberPagerState(
         initialPage = initialPage,
         pageCount = { if (hasProPlus) signCategories.size else signCategories.lastIndex },
@@ -144,8 +150,15 @@ internal fun TrafficSignsPage(
     }
 
     LaunchedEffect(title) {
-        val targetPage = signCategories.indexOfFirst { it.title == if (title.contains("اخطاری")) "اخطاری" else "همه" }
-            .coerceAtLeast(0)
+        val targetTitle = when {
+            title.contains("اخطاری") -> "اخطاری"
+            title.contains("انتظامی") -> "انتظامی"
+            title.contains("اخباری") || title.contains("اطلاعاتی") -> "اخباری"
+            title.contains("مکمل") -> "مکمل"
+            title.contains("سایر") -> "سایر"
+            else -> "همه"
+        }
+        val targetPage = signCategories.indexOfFirst { it.title == targetTitle }.coerceAtLeast(0)
         if (pagerState.currentPage != targetPage) pagerState.scrollToPage(targetPage)
     }
 
@@ -167,15 +180,15 @@ internal fun TrafficSignsPage(
             }
             Spacer(Modifier.height(10.dp))
             Row(
-                Modifier.fillMaxWidth().selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 signCategories.forEachIndexed { index, category ->
                     SignCategoryChip(
                         category = category,
                         selected = pagerState.currentPage == index,
                         locked = category.savedOnly && !hasProPlus,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.widthIn(min = 68.dp),
                         onClick = {
                             if (category.savedOnly && !hasProPlus) onOpenSubscription()
                             else if (pagerState.currentPage != index) scope.launch { pagerState.animateScrollToPage(index) }
@@ -183,7 +196,13 @@ internal fun TrafficSignsPage(
                     )
                 }
             }
-            Spacer(Modifier.height(8.dp))
+            Text(
+                "۷۵ تصویر موجود؛ فهرست کامل شناسه‌های استاندارد ۱۴۸۱۵-۱ هنوز تکمیل نشده است.",
+                Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 2.dp),
+                color = colors.error,
+                style = MaterialTheme.typography.labelSmall,
+            )
+            Spacer(Modifier.height(5.dp))
             SignDisplayControl(selected = displayMode, onSelect = { displayMode = it })
         }
 
@@ -196,7 +215,9 @@ internal fun TrafficSignsPage(
         ) { page ->
             val category = signCategories[page]
             val signs = if (category.savedOnly) {
-                trafficSigns.filter { it.name in markedSignNames }
+                (trafficSigns + legacySavedTrafficSigns)
+                    .filter { it.name in markedSignNames }
+                    .distinctBy { it.name }
             } else {
                 trafficSigns.filter { category.title == "همه" || it.category == category.title }
             }
@@ -250,9 +271,16 @@ internal fun TrafficSignsPage(
                             ) {
                                 AppIcon(UiIcons.Bookmark, null, Modifier.size(23.dp), tint = category.tint)
                             }
-                            Text("هنوز تابلویی نشان نشده", fontWeight = FontWeight.Bold)
                             Text(
-                                "برای نگه‌داشتن یک تابلو، نشانک پایین کارت آن را بزن.",
+                                if (category.savedOnly) "هنوز تابلویی نشان نشده" else "تصویری در این گروه موجود نیست",
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                if (category.savedOnly) {
+                                    "برای نگه‌داشتن یک تابلو، نشانک پایین کارت آن را بزن."
+                                } else {
+                                    "تصاویر این گروه هنوز از فهرست استاندارد به مجموعهٔ قابل‌نمایش افزوده نشده‌اند."
+                                },
                                 color = colors.onSurfaceVariant,
                                 style = MaterialTheme.typography.bodySmall,
                                 textAlign = TextAlign.Center,
