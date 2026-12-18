@@ -41,6 +41,8 @@ object UiIcons {
     val Light = R.drawable.uicon_light
     val LightFilled = R.drawable.uicon_light_filled
     val Flag = R.drawable.uicon_flag
+    val Eye = R.drawable.uicon_eye
+    val EyeClosed = R.drawable.uicon_eye_closed
     val Chalkboard = R.drawable.uicon_chalkboard
     val ChalkboardFilled = R.drawable.uicon_chalkboard_filled
 }
