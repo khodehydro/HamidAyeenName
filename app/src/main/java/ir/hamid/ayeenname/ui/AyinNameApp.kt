@@ -2,6 +2,7 @@ package ir.hamid.ayeenname.ui
 
 import android.app.Activity
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -108,6 +109,17 @@ fun AyinNameApp(
     LaunchedEffect(tabPagerState) {
         snapshotFlow { tabPagerState.settledPage }.collect { settledPage ->
             selectedTab = settledPage
+        }
+    }
+
+    BackHandler(
+        enabled = !showSplash && (showSubscription || currentSection != null || showSettings || selectedTab != 0),
+    ) {
+        when {
+            showSubscription -> showSubscription = false
+            currentSection != null -> currentSection = null
+            showSettings -> showSettings = false
+            selectedTab != 0 -> selectedTab = 0
         }
     }
 
