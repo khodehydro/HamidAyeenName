@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
@@ -48,6 +50,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,6 +72,7 @@ import androidx.core.view.WindowCompat
 import ir.hamid.ayeenname.R
 import ir.hamid.ayeenname.ui.theme.BrandBlue
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
 
 private enum class Tab(val title: String) {
     Home("خانه"), Learn("آموزش"), Exam("آزمون"), Record("کارنامه")
@@ -88,6 +92,16 @@ fun AyinNameApp(
     var showSettings by remember { mutableStateOf(false) }
     var showSplash by remember { mutableStateOf(true) }
     val context = LocalContext.current
+    val tabPagerState = rememberPagerState(pageCount = { Tab.entries.size })
+
+    LaunchedEffect(selectedTab) {
+        if (tabPagerState.currentPage != selectedTab) tabPagerState.animateScrollToPage(selectedTab)
+    }
+    LaunchedEffect(tabPagerState) {
+        snapshotFlow { tabPagerState.settledPage }.collect { settledPage ->
+            selectedTab = settledPage
+        }
+    }
 
     LaunchedEffect(Unit) {
         delay(1_150)
@@ -120,10 +134,9 @@ fun AyinNameApp(
             ) { innerPadding ->
                 Box(Modifier.fillMaxSize()) {
                     Box(Modifier.fillMaxSize().padding(innerPadding)) {
-                        if (currentSection != null) {
-                            SectionPage(title = currentSection!!, onBack = { currentSection = null })
-                        } else if (showSettings) {
-                            SettingsPage(
+                        when {
+                            currentSection != null -> SectionPage(title = currentSection!!, onBack = { currentSection = null })
+                            showSettings -> SettingsPage(
                                 darkTheme = darkTheme,
                                 onDarkThemeChange = onDarkThemeChange,
                                 textSize = textSize,
@@ -131,14 +144,22 @@ fun AyinNameApp(
                                 onOpenSubscription = { showSubscription = true },
                                 onBack = { showSettings = false },
                             )
-                        } else if (selectedTab == 0) {
-                            HomePage(
-                                onOpenSection = { currentSection = it },
-                                onOpenSettings = { showSettings = true },
-                                onOpenSubscription = { showSubscription = true },
-                            )
-                        } else {
-                            SectionPage(title = Tab.entries[selectedTab].title, onBack = null)
+                            else -> HorizontalPager(
+                                state = tabPagerState,
+                                modifier = Modifier.fillMaxSize(),
+                                beyondViewportPageCount = 1,
+                                userScrollEnabled = true,
+                                key = { Tab.entries[it].name },
+                            ) { pageIndex ->
+                                when (pageIndex) {
+                                    0 -> HomePage(
+                                        onOpenSection = { currentSection = it },
+                                        onOpenSettings = { showSettings = true },
+                                        onOpenSubscription = { showSubscription = true },
+                                    )
+                                    else -> SectionPage(title = Tab.entries[pageIndex].title, onBack = null)
+                                }
+                            }
                         }
                     }
                     FloatingTabBar(
