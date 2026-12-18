@@ -187,7 +187,7 @@ internal fun TrafficSignsPage(
                         .clickable(onClick = onBack),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AppIcon(UiIcons.Back, "بازگشت", Modifier.size(17.dp).graphicsLayer { scaleX = -1f }, tint = colors.primary)
+                    AppIcon(UiIcons.Back, "بازگشت", Modifier.size(17.dp), tint = colors.primary)
                 }
             }
             Spacer(Modifier.height(10.dp))

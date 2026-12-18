@@ -57,7 +57,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -546,7 +545,7 @@ private fun SettingsPage(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            AppIcon(UiIcons.Back, "بازگشت", Modifier.size(18.dp).graphicsLayer { scaleX = -1f }, tint = MaterialTheme.colorScheme.primary)
+            AppIcon(UiIcons.Back, "بازگشت", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
             Text("بازگشت", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
@@ -709,7 +708,7 @@ private fun SectionPage(title: String, onBack: (() -> Unit)?) {
         if (onBack != null) {
             Row(Modifier.fillMaxWidth().clickable(onClick = onBack), verticalAlignment = Alignment.CenterVertically) {
                 AppIcon(UiIcons.Back, contentDescription = "بازگشت", tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp).graphicsLayer { scaleX = -1f })
+                    modifier = Modifier.size(18.dp))
                 Text("بازگشت", color = MaterialTheme.colorScheme.primary, fontSize = 14.sp)
             }
         }
