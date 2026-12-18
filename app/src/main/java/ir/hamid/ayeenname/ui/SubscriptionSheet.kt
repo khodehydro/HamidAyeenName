@@ -1,0 +1,245 @@
+package ir.hamid.ayeenname.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private enum class DrivingPlan(val title: String, val duration: String, val price: String) {
+    Free("رایگان", "بدون محدودیت زمانی", "رایگان"),
+    Pro("پرو", "۱۰ روز", "۱۲۰٬۰۰۰ تومان"),
+    ProPlus("پرو پلاس", "۳۰ روز", "۲۸۰٬۰۰۰ تومان"),
+}
+
+@Composable
+internal fun SubscriptionSheetContent(
+    onContinueFree: () -> Unit,
+    onClose: () -> Unit,
+) {
+    var selectedPlan by rememberSaveable { mutableStateOf(DrivingPlan.Free.name) }
+    var showPaymentNotice by remember { mutableStateOf(false) }
+    val plan = DrivingPlan.valueOf(selectedPlan)
+    val colors = MaterialTheme.colorScheme
+    val plans = DrivingPlan.entries
+
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+            .padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 26.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        BoxHandle()
+        Text("انتخاب اشتراک", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(
+            "طرح متناسب با مسیر یادگیری‌ات را انتخاب کن.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSurfaceVariant,
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            plans.forEach { option ->
+                PlanChoiceRow(
+                    plan = option,
+                    selected = selectedPlan == option.name,
+                    onClick = { selectedPlan = option.name },
+                )
+            }
+        }
+
+        Text("مقایسه امکانات", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                .background(colors.surface)
+                .border(1.dp, colors.outlineVariant, RoundedCornerShape(18.dp))
+                .horizontalScroll(rememberScrollState())
+                .padding(12.dp),
+        ) {
+            ComparisonRow(
+                label = "امکانات",
+                values = listOf("رایگان", "پرو", "پرو پلاس"),
+                header = true,
+            )
+            ComparisonDivider()
+            ComparisonRow("مدت اشتراک", listOf("آزاد", "۱۰ روز", "۳۰ روز"))
+            ComparisonDivider()
+            ComparisonRow("مطالعه و آزمون پایه", listOf("✓", "✓", "✓"), checks = listOf(true, true, true))
+            ComparisonDivider()
+            ComparisonRow("صوت آموزشی", listOf("—", "—", "✓"), checks = listOf(false, false, true))
+            ComparisonDivider()
+            ComparisonRow("آمادگی پیش از آزمون", listOf("—", "—", "✓"), checks = listOf(false, false, true))
+            ComparisonDivider()
+            ComparisonRow("نشان‌کردن سؤال‌ها و بخش‌های مهم", listOf("—", "—", "✓"), checks = listOf(false, false, true))
+        }
+        Text(
+            "امکانات بیشتر اشتراک‌ها در نسخه‌های بعدی تکمیل می‌شود.",
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+        )
+
+        Button(
+            onClick = {
+                if (plan == DrivingPlan.Free) onContinueFree()
+                else showPaymentNotice = true
+            },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            shape = RoundedCornerShape(17.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = colors.primary),
+        ) {
+            Text(
+                when (plan) {
+                    DrivingPlan.Free -> "ادامه با نسخه رایگان"
+                    else -> "خرید ${plan.title} · ${plan.price}"
+                },
+                fontWeight = FontWeight.Bold,
+            )
+        }
+        if (plan != DrivingPlan.Free) {
+            Text(
+                "درگاه پرداخت هنوز به برنامه متصل نشده است.",
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+                color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+
+    if (showPaymentNotice) {
+        AlertDialog(
+            onDismissRequest = { showPaymentNotice = false },
+            title = { Text("پرداخت هنوز فعال نیست") },
+            text = { Text("طرح ${plan.title} انتخاب شده، اما درگاه پرداخت در این نسخه آماده نیست و مبلغی دریافت نمی‌شود.") },
+            confirmButton = {
+                TextButton(onClick = { showPaymentNotice = false }) { Text("متوجه شدم") }
+            },
+            dismissButton = {
+                TextButton(onClick = onClose) { Text("بستن") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun BoxHandle() {
+    androidx.compose.foundation.layout.Box(
+        Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.foundation.layout.Box(
+            Modifier.width(38.dp).height(4.dp).clip(CircleShape)
+                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .35f)),
+        )
+    }
+}
+
+@Composable
+private fun PlanChoiceRow(plan: DrivingPlan, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(17.dp)
+    Row(
+        Modifier.fillMaxWidth().clip(shape)
+            .background(if (selected) colors.primaryContainer.copy(alpha = .7f) else colors.surface)
+            .border(if (selected) 2.dp else 1.dp, if (selected) colors.primary else colors.outlineVariant, shape)
+            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        androidx.compose.foundation.layout.Box(
+            Modifier.size(21.dp).clip(CircleShape)
+                .border(2.dp, if (selected) colors.primary else colors.outline, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (selected) androidx.compose.foundation.layout.Box(
+                Modifier.size(11.dp).clip(CircleShape).background(colors.primary),
+            )
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(plan.title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+            Text(plan.duration, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        }
+        Text(
+            plan.price,
+            color = if (selected) colors.primary else colors.onSurface,
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.labelLarge,
+        )
+    }
+}
+
+@Composable
+private fun ComparisonRow(
+    label: String,
+    values: List<String>,
+    header: Boolean = false,
+    checks: List<Boolean>? = null,
+) {
+    val colors = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            label,
+            Modifier.width(132.dp),
+            style = if (header) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodySmall,
+            fontWeight = if (header) FontWeight.Bold else FontWeight.Medium,
+            color = if (header) colors.onSurface else colors.onSurfaceVariant,
+            lineHeight = 17.sp,
+        )
+        values.forEachIndexed { index, value ->
+            Text(
+                value,
+                Modifier.width(76.dp),
+                textAlign = TextAlign.Center,
+                style = if (header) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodySmall,
+                fontWeight = if (header || checks?.getOrNull(index) == true) FontWeight.Bold else FontWeight.Normal,
+                color = when {
+                    checks?.getOrNull(index) == true -> Color(0xFF2E9E63)
+                    value == "—" -> colors.onSurfaceVariant.copy(alpha = .65f)
+                    else -> colors.onSurface
+                },
+                lineHeight = 17.sp,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ComparisonDivider() {
+    Spacer(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
+}
